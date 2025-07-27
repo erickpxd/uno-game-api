@@ -1,0 +1,80 @@
+version: "3.8"
+
+services:
+  # Banco de dados PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: uno_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: uno_game
+      POSTGRES_USER: uno_user
+      POSTGRES_PASSWORD: uno_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    networks:
+      - uno_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uno_user -d uno_game"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Aplicação Node.js
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: uno_app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://uno_user:uno_password@postgres:5432/uno_game
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - uno_network
+    volumes:
+      # Para desenvolvimento - remova em produção
+      - .:/app
+      - /app/node_modules
+    command: >
+      sh -c "
+        echo 'Aguardando banco de dados...' &&
+        sleep 10 &&
+        npx prisma db push &&
+        npm start
+      "
+
+  # PgAdmin (opcional - para gerenciar o banco)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: uno_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@uno.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+    networks:
+      - uno_network
+    profiles:
+      - tools
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  uno_network:
+    driver: bridge

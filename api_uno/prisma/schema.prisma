@@ -1,0 +1,71 @@
+// schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id        String   @id @default(cuid())
+  name      String
+  age       Int
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relacionamentos
+  scores    Score[]
+  
+  @@map("players")
+}
+
+model Game {
+  id         String   @id @default(cuid())
+  title      String
+  status     String
+  maxPlayers Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  // Relacionamentos
+  cards      Card[]
+  scores     Score[]
+  
+  @@map("games")
+}
+
+model Card {
+  id        String   @id @default(cuid())
+  color     String
+  value     String
+  gameId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relacionamentos
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  
+  @@map("cards")
+}
+
+model Score {
+  id        String   @id @default(cuid())
+  playerId  String
+  gameId    String
+  score     Int
+  timestamp DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relacionamentos
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  
+  // Índices compostos
+  @@unique([playerId, gameId])
+  @@map("scores")
+}

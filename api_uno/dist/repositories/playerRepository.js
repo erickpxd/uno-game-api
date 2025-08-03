@@ -9,6 +9,8 @@ class PlayerRepository {
                 name: playerData.name.trim(),
                 age: playerData.age,
                 email: playerData.email.toLowerCase().trim(),
+                username: playerData.username.trim(),
+                password: playerData.password,
             },
         });
     }
@@ -18,13 +20,20 @@ class PlayerRepository {
         });
     }
     async update(id, playerData) {
+        const updateData = {};
+        if (playerData.name)
+            updateData.name = playerData.name.trim();
+        if (playerData.age)
+            updateData.age = playerData.age;
+        if (playerData.email)
+            updateData.email = playerData.email.toLowerCase().trim();
+        if (playerData.username)
+            updateData.username = playerData.username.trim();
+        if (playerData.password)
+            updateData.password = playerData.password;
         return await client_1.prisma.player.update({
             where: { id },
-            data: {
-                name: playerData.name.trim(),
-                age: playerData.age,
-                email: playerData.email.toLowerCase().trim(),
-            },
+            data: updateData,
         });
     }
     async delete(id) {

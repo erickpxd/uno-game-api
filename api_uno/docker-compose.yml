@@ -49,7 +49,7 @@ services:
       sh -c "
         echo 'Aguardando banco de dados...' &&
         sleep 10 &&
-        npx prisma db push &&
+        npx prisma db push --force-reset &&
         npm start
       "
 

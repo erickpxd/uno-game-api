@@ -43,6 +43,7 @@ app.get("/", (req, res) => {
     message: "API UNO - Jogo de Cartas",
     version: "1.0.0",
     endpoints: {
+      auth: "/api/auth",
       players: "/api/players",
       games: "/api/games",
       cards: "/api/cards",

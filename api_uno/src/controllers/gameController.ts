@@ -10,6 +10,288 @@ export class GameController {
     this.gameService = new GameService();
   }
 
+  // Juntar-se a um jogo existente
+  public joinGame = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+      const { playerId } = req.body;
+
+      const result = await this.gameService.joinGame(
+        `${gameId}`,
+        `${playerId}`
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Jogador adicionado ao jogo com sucesso",
+        data: result,
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error ? error.message : "Erro ao juntar-se ao jogo",
+        data: null,
+      });
+    }
+  };
+
+  // Começar um jogo quando todos os jogadores estiverem prontos
+  public startGame = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+
+      const result = await this.gameService.startGame(`${gameId}`);
+
+      res.status(200).json({
+        success: true,
+        message: "Jogo iniciado com sucesso",
+        data: result,
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error ? error.message : "Erro ao iniciar o jogo",
+        data: null,
+      });
+    }
+  };
+
+  // Sair de um jogo em andamento
+  public leaveGame = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+      const { playerId } = req.body;
+
+      const result = await this.gameService.leaveGame(
+        `${gameId}`,
+        `${playerId}`
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Jogador removido do jogo com sucesso",
+        data: result,
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error ? error.message : "Erro ao sair do jogo",
+        data: null,
+      });
+    }
+  };
+
+  // Terminar um jogo
+  public endGame = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+      const { winnerId } = req.body;
+
+      const result = await this.gameService.endGame(`${gameId}`, winnerId);
+
+      res.status(200).json({
+        success: true,
+        message: "Jogo finalizado com sucesso",
+        data: result,
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error ? error.message : "Erro ao finalizar o jogo",
+        data: null,
+      });
+    }
+  };
+
+  // Obter o estado atual do jogo
+  public getGameState = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+
+      const gameState = await this.gameService.getGameState(`${gameId}`);
+
+      res.status(200).json({
+        success: true,
+        message: "Estado do jogo obtido com sucesso",
+        data: gameState,
+      });
+    } catch (error) {
+      res.status(404).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Erro ao obter estado do jogo",
+        data: null,
+      });
+    }
+  };
+
+  // Obter a lista de jogadores no jogo
+  public getGamePlayers = async (
+    req: Request,
+    res: Response
+  ): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+
+      const players = await this.gameService.getGamePlayers(`${gameId}`);
+
+      res.status(200).json({
+        success: true,
+        message: "Lista de jogadores obtida com sucesso",
+        data: players,
+      });
+    } catch (error) {
+      res.status(404).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Erro ao obter lista de jogadores",
+        data: null,
+      });
+    }
+  };
+
+  // Obter o jogador atual que deve jogar uma carta
+  public getCurrentPlayer = async (
+    req: Request,
+    res: Response
+  ): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+
+      const currentPlayer = await this.gameService.getCurrentPlayer(
+        `${gameId}`
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Jogador atual obtido com sucesso",
+        data: currentPlayer,
+      });
+    } catch (error) {
+      res.status(404).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Erro ao obter jogador atual",
+        data: null,
+      });
+    }
+  };
+
+  // Pegar uma carta do topo da pilha de descarte
+  public drawCard = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+      const { playerId } = req.body;
+
+      const drawnCard = await this.gameService.drawCard(
+        `${gameId}`,
+        `${playerId}`
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Carta comprada com sucesso",
+        data: drawnCard,
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message:
+          error instanceof Error ? error.message : "Erro ao comprar carta",
+        data: null,
+      });
+    }
+  };
+
+  // Obter pontuações atuais de todos os jogadores
+  public getCurrentScores = async (
+    req: Request,
+    res: Response
+  ): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+
+      const scores = await this.gameService.getCurrentScores(`${gameId}`);
+
+      res.status(200).json({
+        success: true,
+        message: "Pontuações atuais obtidas com sucesso",
+        data: scores,
+      });
+    } catch (error) {
+      res.status(404).json({
+        success: false,
+        message:
+          error instanceof Error ? error.message : "Erro ao obter pontuações",
+        data: null,
+      });
+    }
+  };
+
+  // Jogar uma carta
+  public playCard = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { gameId } = req.params;
+      const { playerId, cardId, chosenColor } = req.body;
+
+      const result = await this.gameService.playCard(
+        `${gameId}`,
+        playerId,
+        cardId,
+        chosenColor
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Carta jogada com sucesso",
+        data: result,
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message: error instanceof Error ? error.message : "Erro ao jogar carta",
+        data: null,
+      });
+    }
+  };
+
+  // Obter cartas na mão do jogador
+  public getPlayerHand = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { gameId, playerId } = req.params;
+
+      const hand = await this.gameService.getPlayerHand(
+        `${gameId}`,
+        `${playerId}`
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Mão do jogador obtida com sucesso",
+        data: hand,
+      });
+    } catch (error) {
+      res.status(404).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Erro ao obter mão do jogador",
+        data: null,
+      });
+    }
+  };
+
   async create(req: Request, res: Response): Promise<void> {
     try {
       const validation = validateGame(req.body);

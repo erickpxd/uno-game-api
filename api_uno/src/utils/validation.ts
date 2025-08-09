@@ -3,11 +3,7 @@ import { ValidationResult } from "../types";
 export const validatePlayer = (data: any): ValidationResult => {
   const errors: string[] = [];
 
-  if (
-    !data.name ||
-    typeof data.name !== "string" ||
-    data.name.trim().length === 0
-  ) {
+  if (!data.name || typeof data.name !== "string" || data.name.length === 0) {
     errors.push("Nome é obrigatório e deve ser uma string não vazia");
   }
 
@@ -35,7 +31,7 @@ export const validateGame = (data: any): ValidationResult => {
   if (
     !data.title ||
     typeof data.title !== "string" ||
-    data.title.trim().length === 0
+    data.title.length === 0
   ) {
     errors.push("Título é obrigatório e deve ser uma string não vazia");
   }

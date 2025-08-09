@@ -1,4 +1,4 @@
-// schema.prisma
+// schema.prisma - Versão atualizada para o jogo UNO
 
 generator client {
   provider = "prisma-client-js"
@@ -20,36 +20,50 @@ model Player {
   updatedAt DateTime @updatedAt
   
   // Relacionamentos
-  scores    Score[]
+  scores       Score[]
+  gameStates   GameState[] // Para rastrear o estado do jogador em cada jogo
+  playedCards  PlayedCard[] // Para histórico de cartas jogadas
+  cards        Card[] // Cartas na mão do jogador
   
   @@map("players")
 }
 
 model Game {
-  id         String   @id @default(cuid())
-  title      String
-  status     String
-  maxPlayers Int
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id           String     @id @default(cuid())
+  title        String
+  status       GameStatus @default(WAITING)
+  maxPlayers   Int        @default(4)
+  currentTurn  Int        @default(0) // Índice do jogador atual
+  direction    Direction  @default(CLOCKWISE) // Direção do jogo
+  topCardId    String?    // Carta no topo da pilha de descarte
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   
   // Relacionamentos
-  cards      Card[]
-  scores     Score[]
+  cards        Card[]
+  scores       Score[]
+  gameStates   GameState[]
+  playedCards  PlayedCard[]
+  topCard      Card?      @relation("TopCard", fields: [topCardId], references: [id])
   
   @@map("games")
 }
 
 model Card {
-  id        String   @id @default(cuid())
-  color     String
-  value     String
-  gameId    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String    @id @default(cuid())
+  color        CardColor
+  value        CardValue
+  gameId       String
+  playerId     String?   // Null se estiver na pilha de compra, preenchido se estiver na mão do jogador
+  position     CardPosition @default(DECK) // DECK, HAND, DISCARD
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
   
   // Relacionamentos
-  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  game         Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player       Player?   @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  topCardGames Game[]    @relation("TopCard") // Para cartas que estão no topo da pilha
+  playedCards  PlayedCard[]
   
   @@map("cards")
 }
@@ -58,7 +72,8 @@ model Score {
   id        String   @id @default(cuid())
   playerId  String
   gameId    String
-  score     Int
+  score     Int      @default(0)
+  position  Int      @default(0) // Posição na mesa (ordem dos jogadores)
   timestamp DateTime @default(now())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -70,4 +85,95 @@ model Score {
   // Índices compostos
   @@unique([playerId, gameId])
   @@map("scores")
+}
+
+model GameState {
+  id                String   @id @default(cuid())
+  gameId            String
+  playerId          String
+  handSize          Int      @default(7) // Número de cartas na mão
+  hasDrawn          Boolean  @default(false) // Se já comprou carta no turno
+  hasPlayed         Boolean  @default(false) // Se já jogou carta no turno
+  saidUno           Boolean  @default(false) // Se disse "UNO"
+  mustDrawCards     Int      @default(0) // Cartas que deve comprar (efeito +2, +4)
+  mustSkipTurn      Boolean  @default(false) // Se deve pular o turno
+  chosenColor       CardColor? // Cor escolhida após carta coringa
+  lastActivity      DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // Relacionamentos
+  game              Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player            Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  
+  @@unique([gameId, playerId])
+  @@map("game_states")
+}
+
+model PlayedCard {
+  id           String    @id @default(cuid())
+  gameId       String
+  playerId     String
+  cardId       String
+  turnNumber   Int       // Número do turno em que foi jogada
+  chosenColor  CardColor? // Se foi uma carta coringa
+  timestamp    DateTime  @default(now())
+  
+  // Relacionamentos
+  game         Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player       Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  card         Card      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  
+  @@map("played_cards")
+}
+
+// Enums
+enum GameStatus {
+  WAITING    // Aguardando jogadores
+  ACTIVE     // Jogo em andamento
+  PAUSED     // Jogo pausado
+  FINISHED   // Jogo finalizado
+  CANCELLED  // Jogo cancelado
+}
+
+enum Direction {
+  CLOCKWISE
+  COUNTER_CLOCKWISE
+}
+
+enum CardColor {
+  RED
+  BLUE
+  GREEN
+  YELLOW
+  WILD       // Para cartas coringas
+}
+
+enum CardValue {
+  // Números
+  ZERO
+  ONE
+  TWO
+  THREE
+  FOUR
+  FIVE
+  SIX
+  SEVEN
+  EIGHT
+  NINE
+  
+  // Cartas especiais
+  SKIP        // Pular
+  REVERSE     // Inverter
+  DRAW_TWO    // +2
+  
+  // Cartas coringas
+  WILD        // Coringa
+  WILD_DRAW_FOUR // Coringa +4
+}
+
+enum CardPosition {
+  DECK      // Na pilha de compra
+  HAND      // Na mão do jogador
+  DISCARD   // Na pilha de descarte
 }

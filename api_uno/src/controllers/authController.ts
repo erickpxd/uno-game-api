@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
-import { AuthService } from '../services/authService';
-import { AuthenticatedRequest } from '../middleware/authMiddleware';
+import { Request, Response } from "express";
+import { AuthService } from "../services/authService";
+import { AuthenticatedRequest } from "../middleware/authMiddleware";
 
 export class AuthController {
   // 1. Register user
@@ -10,46 +10,50 @@ export class AuthController {
 
       // Validate required fields
       if (!username || !email || !password) {
-        return res.status(400).json({ error: 'Username, email, and password are required' });
+        return res
+          .status(400)
+          .json({ error: "Username, email, and password are required" });
       }
 
       const result = await AuthService.registerUser({
         username,
         email,
-        password
+        password,
       });
 
       return res.status(201).json(result);
     } catch (error: any) {
-      if (error.message === 'User already exists') {
-        return res.status(409).json({ error: 'User already exists' });
+      if (error.message === "User already exists") {
+        return res.status(409).json({ error: "User already exists" });
       }
-      
-      console.error('Registration error:', error);
-      return res.status(500).json({ error: 'Internal server error' });
+
+      console.error("Registration error:", error);
+      return res.status(500).json({ error: "Internal server error" });
     }
   }
 
   // 2. Login user
   async login(req: Request, res: Response) {
     try {
-      const { username, password } = req.body;
+      const { email, password } = req.body;
 
       // Validate required fields
-      if (!username || !password) {
-        return res.status(400).json({ error: 'Username and password are required' });
+      if (!email || !password) {
+        return res
+          .status(400)
+          .json({ error: "Email and password are required" });
       }
 
-      const result = await AuthService.loginUser({ username, password });
-      
+      const result = await AuthService.loginUser({ email, password });
+
       return res.status(200).json(result);
     } catch (error: any) {
-      if (error.message === 'Invalid credentials') {
-        return res.status(401).json({ error: 'Invalid credentials' });
+      if (error.message === "Invalid credentials") {
+        return res.status(401).json({ error: "Invalid credentials" });
       }
-      
-      console.error('Login error:', error);
-      return res.status(500).json({ error: 'Internal server error' });
+
+      console.error("Login error:", error);
+      return res.status(500).json({ error: "Internal server error" });
     }
   }
 
@@ -57,18 +61,18 @@ export class AuthController {
   async logout(req: AuthenticatedRequest, res: Response) {
     try {
       const authHeader = req.headers.authorization;
-      const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+      const token = authHeader && authHeader.split(" ")[1]; // Bearer TOKEN
 
       if (!token) {
-        return res.status(401).json({ error: 'Access token is required' });
+        return res.status(401).json({ error: "Access token is required" });
       }
 
       const result = await AuthService.logoutUser(token);
-      
+
       return res.status(200).json(result);
     } catch (error: any) {
-      console.error('Logout error:', error);
-      return res.status(500).json({ error: 'Internal server error' });
+      console.error("Logout error:", error);
+      return res.status(500).json({ error: "Internal server error" });
     }
   }
 
@@ -76,19 +80,19 @@ export class AuthController {
   async getProfile(req: AuthenticatedRequest, res: Response) {
     try {
       if (!req.user) {
-        return res.status(401).json({ error: 'User not authenticated' });
+        return res.status(401).json({ error: "User not authenticated" });
       }
 
       const userProfile = await AuthService.getUserProfile(req.user.userId);
-      
+
       return res.status(200).json(userProfile);
     } catch (error: any) {
-      if (error.message === 'User not found') {
-        return res.status(404).json({ error: 'User not found' });
+      if (error.message === "User not found") {
+        return res.status(404).json({ error: "User not found" });
       }
-      
-      console.error('Get profile error:', error);
-      return res.status(500).json({ error: 'Internal server error' });
+
+      console.error("Get profile error:", error);
+      return res.status(500).json({ error: "Internal server error" });
     }
   }
 }

@@ -1,3 +1,4 @@
+import { CardColor, CardValue } from "@prisma/client";
 import { prisma } from "../database/client";
 import { Card } from "../types";
 
@@ -5,8 +6,8 @@ export class CardRepository {
   async create(cardData: Omit<Card, "id" | "createdAt">): Promise<Card> {
     return await prisma.card.create({
       data: {
-        color: cardData.color,
-        value: cardData.value,
+        color: cardData.color as CardColor,
+        value: cardData.value as CardValue,
         gameId: cardData.gameId,
       },
     });
@@ -28,8 +29,8 @@ export class CardRepository {
     return await prisma.card.update({
       where: { id },
       data: {
-        color: cardData.color,
-        value: cardData.value,
+        color: cardData.color as CardColor,
+        value: cardData.value as CardValue,
         gameId: cardData.gameId,
       },
     });

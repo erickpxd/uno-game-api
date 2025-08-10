@@ -3,8 +3,8 @@ export interface Player {
   name: string;
   age: number;
   email: string;
-  username: string;
-  password: string;
+  username?: string;
+  password?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }

@@ -33,9 +33,10 @@ export interface Score {
   timestamp?: Date;
 }
 
-export interface ValidationResult {
+export interface ValidationResult<T = any> {
   isValid: boolean;
   errors: string[];
+  validatedData?: T;
 }
 
 export interface ApiResponse<T = any> {

@@ -1,93 +1,246 @@
-# Uno-Grupo3
+# UNO API - Grupo 3
 
+## 🎯 Descrição do Projeto
 
+API REST para o jogo UNO desenvolvida com TypeScript, Express.js e Docker. Este projeto demonstra a aplicação prática de conceitos de programação funcional, especificamente **Monads (Result Monad)**, para validação de dados e transformações funcionais.
 
-## Getting started
+## 🚀 Funcionalidades
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **Gestão de Jogadores**: CRUD completo com validação funcional
+- **Gestão de Jogos**: Criação e gerenciamento de partidas
+- **Gestão de Cartas**: Sistema de cartas do UNO
+- **Sistema de Pontuação**: Controle de scores dos jogadores
+- **Validação Funcional**: Implementação de Result Monads para validação robusta
+- **Transformações de Dados**: Pipeline funcional para processamento de dados
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🏗️ Arquitetura
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/jala-university1/cohort-3/oficial-pt-programa-o-4-cspr-244.ga.t2.25.m1/se-o-b/projeto-final/grupo-3/uno-grupo3.git
-git branch -M main
-git push -uf origin main
+api_uno/
+├── src/
+│   ├── controllers/     # Controladores da API
+│   ├── services/        # Lógica de negócio
+│   ├── utils/           # Utilitários (incluindo Result Monad)
+│   ├── types/           # Definições de tipos TypeScript
+│   └── routes/          # Definição de rotas
+├── Dockerfile           # Configuração Docker
+└── package.json         # Dependências do projeto
 ```
 
-## Integrate with your tools
+## 🎭 Implementação de Monads
 
-- [ ] [Set up project integrations](https://gitlab.com/jala-university1/cohort-3/oficial-pt-programa-o-4-cspr-244.ga.t2.25.m1/se-o-b/projeto-final/grupo-3/uno-grupo3/-/settings/integrations)
+### Result Monad
 
-## Collaborate with your team
+O projeto implementa um **Result Monad** completo que encapsula operações que podem falhar ou ter sucesso:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```typescript
+export abstract class Result<T, E = string> {
+  abstract isSuccess(): boolean;
+  abstract isFailure(): boolean;
+  abstract map<U>(fn: (value: T) => U): Result<U, E>;
+  abstract flatMap<U>(fn: (value: T) => Result<U, E>): Result<U, E>;
+  abstract fold<U>(onSuccess: (value: T) => U, onFailure: (error: E) => U): U;
+}
+```
 
-## Test and Deploy
+### Casos de Uso Implementados
 
-Use the built-in continuous integration in GitLab.
+1. **Pipeline Funcional (Fail-Fast)**: Validação sequencial que para na primeira falha
+2. **Acumulação de Erros**: Coleta todos os erros de validação
+3. **Transformações Avançadas**: Pipeline de transformação de dados com validação
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Endpoints de Demonstração
 
-***
+- `POST /api/players/monad` - Pipeline funcional com Result Monad
+- `POST /api/players/errors` - Acumulação de erros de validação
+- `POST /api/players/transform` - Transformações avançadas de dados
 
-# Editing this README
+## 🛠️ Tecnologias
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+- **Backend**: TypeScript, Node.js, Express.js
+- **Containerização**: Docker
+- **Validação**: Result Monad (implementação própria)
+- **Testes**: Jest (configurado)
+- **Arquitetura**: Programação Funcional, Monads
 
-## Suggestions for a good README
+## 📦 Instalação e Execução
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Pré-requisitos
 
-## Name
-Choose a self-explaining name for your project.
+- Docker
+- Node.js (versão 16+)
+- npm ou yarn
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Passos para Execução
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+1. **Clone o repositório**
+```bash
+git clone <repository-url>
+cd uno-grupo3
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+2. **Instale as dependências**
+```bash
+cd api_uno
+npm install
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+3. **Execute o projeto**
+```bash
+# Desenvolvimento
+npm run dev
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+# Produção
+npm run build
+npm start
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+4. **Teste os Monads**
+```bash
+# No diretório raiz do projeto
+chmod +x teste_monads.sh
+./teste_monads.sh
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 🧪 Testando os Monads
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Script de Teste Automatizado
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+O arquivo `teste_monads.sh` demonstra todas as funcionalidades dos Monads:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```bash
+#!/bin/bash
+BASE_URL="http://localhost:3000/api"
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+echo "🎯 TESTANDO IMPLEMENTAÇÃO DE MONADS NO PROJETO UNO"
+echo "=================================================="
 
-## License
-For open source projects, say how it is licensed.
+# Teste 1: Pipeline Funcional (Fail-Fast)
+echo "TESTE 1 - PIPELINE FUNCIONAL (FAIL-FAST):"
+curl -X POST $BASE_URL/players/monad \
+  -H "Content-Type: application/json" \
+  -d '{"name": "João Silva", "age": 25, "email": "joao@example.com"}' | jq .
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+# Teste 2: Acumulação de Erros
+echo -e "\n\nTESTE 2 - ACUMULAÇÃO DE ERROS:"
+curl -X POST $BASE_URL/players/errors \
+  -H "Content-Type: application/json" \
+  -d '{"name": "", "age": -5, "email": "email-invalido"}' | jq .
+
+# Teste 3: Transformações Avançadas
+echo -e "\n\nTESTE 3 - TRANSFORMAÇÕES AVANÇADAS:"
+curl -X POST $BASE_URL/players/transform \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Maria Santos", "age": 30, "email": "MARIA@EXAMPLE.COM"}' | jq .
+```
+
+### Exemplos de Uso
+
+#### Validação com Pipeline Funcional
+```typescript
+const result = validatePlayerPipeline({
+  name: "João Silva",
+  age: 25,
+  email: "joao@example.com"
+});
+
+if (result.isSuccess()) {
+  const player = result.fold(data => data, error => null);
+  // Processa jogador válido
+} else {
+  const error = result.getError();
+  // Trata erro de validação
+}
+```
+
+#### Acumulação de Erros
+```typescript
+const validation = validatePlayerWithErrors({
+  name: "",
+  age: -5,
+  email: "email-invalido"
+});
+
+if (!validation.isValid) {
+  console.log("Erros encontrados:", validation.errors);
+  // ["Nome é obrigatório", "Idade deve ser positiva", "Email inválido"]
+}
+```
+
+## 📚 Documentação Técnica
+
+### Result Monad
+
+- **`Success<T, E>`**: Representa uma operação bem-sucedida
+- **`Failure<T, E>`**: Representa uma operação que falhou
+- **`map<U>()`**: Transforma o valor sem alterar o contexto
+- **`flatMap<U>()`**: Encadeia operações que podem falhar
+- **`fold<U>()`**: Trata ambos os casos (sucesso/falha) de forma declarativa
+
+### Utilitários
+
+- **`attempt<T>()`**: Envolve operações que podem lançar exceções
+- **`combine<T>()`**: Combina múltiplos Results (fail-fast)
+- **`validate<T>()`**: Combina múltiplos Results (acumula erros)
+
+## 🎯 Benefícios dos Monads
+
+1. **Composabilidade**: Encadeamento natural de operações
+2. **Tratamento de Erros**: Gerenciamento explícito de falhas
+3. **Legibilidade**: Código mais expressivo e funcional
+4. **Manutenibilidade**: Lógica de validação centralizada
+5. **Testabilidade**: Operações isoladas e testáveis
+
+## 🔄 Comparação: Imperativo vs Funcional
+
+### Estilo Imperativo (Antes)
+```typescript
+function validatePlayer(data: any) {
+  const errors = [];
+  
+  if (!data.name) errors.push("Nome é obrigatório");
+  if (data.age < 0) errors.push("Idade deve ser positiva");
+  if (!isValidEmail(data.email)) errors.push("Email inválido");
+  
+  return {
+    isValid: errors.length === 0,
+    errors,
+    data: errors.length === 0 ? data : null
+  };
+}
+```
+
+### Estilo Funcional com Monads (Depois)
+```typescript
+const validatePlayerPipeline = (data: any): Result<Player, string> => {
+  return validatePlayerName(data.name)
+    .flatMap(name =>
+      validatePlayerAge(data.age)
+        .flatMap(age =>
+          validatePlayerEmail(data.email)
+            .map(email => ({ name, age, email }))
+        )
+    );
+};
+```
+
+## 🚧 Status do Projeto
+
+- ✅ **Result Monad**: Implementado e funcional
+- ✅ **Validação Funcional**: Integrada aos controladores
+- ✅ **Endpoints de Teste**: Funcionando e documentados
+- ✅ **Documentação**: Completa e atualizada
+- 🔄 **Testes Automatizados**: Em desenvolvimento
+- 🔄 **Integração com Banco**: Para demonstração dos Monads
+
+## 👥 Contribuição
+
+Este projeto foi desenvolvido como atividade acadêmica para demonstrar a aplicação prática de conceitos de programação funcional (Monads) em um projeto real.
+
+## 📄 Licença
+
+Projeto acadêmico - Universidade Jala
+
+---
+
+**🎉 Monads implementados com sucesso! O projeto demonstra a aplicação prática de programação funcional em uma API REST real.**

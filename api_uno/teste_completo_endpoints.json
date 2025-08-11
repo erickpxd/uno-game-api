@@ -1,0 +1,264 @@
+{
+  "API_UNO_TESTE_COMPLETO": {
+    "base_url": "http://localhost:3000",
+    "description": "Teste completo de todos os endpoints da API UNO",
+    
+    "PASSO_1_HEALTH_CHECK": {
+      "endpoint": "GET /health",
+      "url": "http://localhost:3000/health",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": null,
+      "curl": "curl -X GET http://localhost:3000/health",
+      "expected_response": {
+        "success": true,
+        "data": {
+          "status": "OK",
+          "timestamp": "2025-08-11T01:02:00.427Z"
+        }
+      }
+    },
+
+    "PASSO_2_REGISTRAR_JOGADOR": {
+      "endpoint": "POST /api/auth/register",
+      "url": "http://localhost:3000/api/auth/register",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "username": "teste_user",
+        "email": "teste@email.com",
+        "password": "senha123"
+      },
+      "curl": "curl -X POST http://localhost:3000/api/auth/register -H 'Content-Type: application/json' -d '{\"username\": \"teste_user\", \"email\": \"teste@email.com\", \"password\": \"senha123\"}'"
+    },
+
+    "PASSO_3_LOGIN": {
+      "endpoint": "POST /api/auth/login",
+      "url": "http://localhost:3000/api/auth/login",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "teste@email.com",
+        "password": "senha123"
+      },
+      "curl": "curl -X POST http://localhost:3000/api/auth/login -H 'Content-Type: application/json' -d '{\"email\": \"teste@email.com\", \"password\": \"senha123\"}'",
+      "note": "⚠️ IMPORTANTE: Pegue o 'access_token' da resposta para usar nos próximos endpoints!"
+    },
+
+    "PASSO_4_VER_PERFIL": {
+      "endpoint": "GET /api/auth/profile",
+      "url": "http://localhost:3000/api/auth/profile",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer SEU_TOKEN_AQUI"
+      },
+      "body": null,
+      "curl": "curl -X GET http://localhost:3000/api/auth/profile -H 'Authorization: Bearer SEU_TOKEN_AQUI'",
+      "note": "🔑 Substitua 'SEU_TOKEN_AQUI' pelo token do login"
+    },
+
+    "PASSO_5_LISTAR_JOGADORES": {
+      "endpoint": "GET /api/players",
+      "url": "http://localhost:3000/api/players",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": null,
+      "curl": "curl -X GET http://localhost:3000/api/players",
+      "note": "📋 Aqui você pega o PLAYER_ID para usar nos próximos endpoints!"
+    },
+
+    "PASSO_6_CRIAR_JOGO": {
+      "endpoint": "POST /api/games",
+      "url": "http://localhost:3000/api/games",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "title": "Partida UNO - Teste Completo",
+        "status": "WAITING",
+        "maxPlayers": 4
+      },
+      "curl": "curl -X POST http://localhost:3000/api/games -H 'Content-Type: application/json' -d '{\"title\": \"Partida UNO - Teste Completo\", \"status\": \"WAITING\", \"maxPlayers\": 4}'",
+      "note": "🎮 Pegue o GAME_ID da resposta para usar nos próximos endpoints!"
+    },
+
+    "PASSO_7_ENTRAR_NO_JOGO": {
+      "endpoint": "POST /api/games/:gameId/join",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/join",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "playerId": "SEU_PLAYER_ID"
+      },
+      "curl": "curl -X POST http://localhost:3000/api/games/SEU_GAME_ID/join -H 'Content-Type: application/json' -d '{\"playerId\": \"SEU_PLAYER_ID\"}'",
+      "note": "🚪 Substitua SEU_GAME_ID e SEU_PLAYER_ID pelos valores reais"
+    },
+
+    "PASSO_8_VER_JOGADORES_DO_JOGO": {
+      "endpoint": "GET /api/games/:gameId/players",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/players",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": null,
+      "curl": "curl -X GET http://localhost:3000/api/games/SEU_GAME_ID/players"
+    },
+
+    "PASSO_9_INICIAR_JOGO": {
+      "endpoint": "POST /api/games/:gameId/start",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/start",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {},
+      "curl": "curl -X POST http://localhost:3000/api/games/SEU_GAME_ID/start -H 'Content-Type: application/json' -d '{}'"
+    },
+
+    "PASSO_10_VER_ESTADO_DO_JOGO": {
+      "endpoint": "GET /api/games/:gameId/state",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/state",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": null,
+      "curl": "curl -X GET http://localhost:3000/api/games/SEU_GAME_ID/state"
+    },
+
+    "PASSO_11_VER_JOGADOR_ATUAL": {
+      "endpoint": "GET /api/games/:gameId/current-player",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/current-player",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": null,
+      "curl": "curl -X GET http://localhost:3000/api/games/SEU_GAME_ID/current-player"
+    },
+
+    "PASSO_12_VER_MAO_DO_JOGADOR": {
+      "endpoint": "GET /api/games/:gameId/players/:playerId/hand",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/players/SEU_PLAYER_ID/hand",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": null,
+      "curl": "curl -X GET http://localhost:3000/api/games/SEU_GAME_ID/players/SEU_PLAYER_ID/hand"
+    },
+
+    "PASSO_13_COMPRAR_CARTA": {
+      "endpoint": "POST /api/games/:gameId/draw-card",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/draw-card",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "playerId": "SEU_PLAYER_ID"
+      },
+      "curl": "curl -X POST http://localhost:3000/api/games/SEU_GAME_ID/draw-card -H 'Content-Type: application/json' -d '{\"playerId\": \"SEU_PLAYER_ID\"}'"
+    },
+
+    "PASSO_14_JOGAR_CARTA": {
+      "endpoint": "POST /api/games/:gameId/play-card",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/play-card",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "playerId": "SEU_PLAYER_ID",
+        "cardId": "SEU_CARD_ID",
+        "chosenColor": "RED"
+      },
+      "curl": "curl -X POST http://localhost:3000/api/games/SEU_GAME_ID/play-card -H 'Content-Type: application/json' -d '{\"playerId\": \"SEU_PLAYER_ID\", \"cardId\": \"SEU_CARD_ID\", \"chosenColor\": \"RED\"}'",
+      "note": "🃏 Pegue o CARD_ID da sua mão (passo 12). chosenColor só é obrigatório para cartas coringas"
+    },
+
+    "PASSO_15_VER_PONTUACOES": {
+      "endpoint": "GET /api/games/:gameId/scores",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/scores",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": null,
+      "curl": "curl -X GET http://localhost:3000/api/games/SEU_GAME_ID/scores"
+    },
+
+    "PASSO_16_SAIR_DO_JOGO": {
+      "endpoint": "POST /api/games/:gameId/leave",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/leave",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "playerId": "SEU_PLAYER_ID"
+      },
+      "curl": "curl -X POST http://localhost:3000/api/games/SEU_GAME_ID/leave -H 'Content-Type: application/json' -d '{\"playerId\": \"SEU_PLAYER_ID\"}'"
+    },
+
+    "PASSO_17_FINALIZAR_JOGO": {
+      "endpoint": "POST /api/games/:gameId/end",
+      "url": "http://localhost:3000/api/games/SEU_GAME_ID/end",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "winnerId": "SEU_PLAYER_ID"
+      },
+      "curl": "curl -X POST http://localhost:3000/api/games/SEU_GAME_ID/end -H 'Content-Type: application/json' -d '{\"winnerId\": \"SEU_PLAYER_ID\"}'"
+    },
+
+    "PASSO_18_LOGOUT": {
+      "endpoint": "POST /api/auth/logout",
+      "url": "http://localhost:3000/api/auth/logout",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer SEU_TOKEN_AQUI"
+      },
+      "body": {},
+      "curl": "curl -X POST http://localhost:3000/api/auth/logout -H 'Authorization: Bearer SEU_TOKEN_AQUI' -d '{}'"
+    },
+
+    "SCRIPT_BASH_COMPLETO": {
+      "description": "Script bash para testar todos os endpoints em sequência",
+      "filename": "teste_api_uno.sh",
+      "content": "#!/bin/bash\n\necho '🚀 TESTANDO API UNO COMPLETA'\necho '=============================='\n\nBASE_URL='http://localhost:3000'\n\necho '1. 💚 Health Check'\ncurl -s $BASE_URL/health | jq .\necho ''\n\necho '2. 🔑 Registrar Jogador'\nREGISTER_RESPONSE=$(curl -s -X POST $BASE_URL/api/auth/register \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"username\": \"teste_auto\", \"email\": \"teste_auto@email.com\", \"password\": \"senha123\"}')\necho $REGISTER_RESPONSE | jq .\necho ''\n\necho '3. 🔑 Login'\nLOGIN_RESPONSE=$(curl -s -X POST $BASE_URL/api/auth/login \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"email\": \"teste_auto@email.com\", \"password\": \"senha123\"}')\nTOKEN=$(echo $LOGIN_RESPONSE | jq -r '.access_token')\necho $LOGIN_RESPONSE | jq .\necho 'Token:' $TOKEN\necho ''\n\necho '4. 📋 Listar Jogadores'\nPLAYERS_RESPONSE=$(curl -s $BASE_URL/api/players)\nPLAYER_ID=$(echo $PLAYERS_RESPONSE | jq -r '.data[0].id')\necho $PLAYERS_RESPONSE | jq .\necho 'Player ID:' $PLAYER_ID\necho ''\n\necho '5. 🎮 Criar Jogo'\nGAME_RESPONSE=$(curl -s -X POST $BASE_URL/api/games \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"title\": \"Teste Auto\", \"status\": \"WAITING\", \"maxPlayers\": 4}')\nGAME_ID=$(echo $GAME_RESPONSE | jq -r '.data.id')\necho $GAME_RESPONSE | jq .\necho 'Game ID:' $GAME_ID\necho ''\n\necho '6. 🚪 Entrar no Jogo'\ncurl -s -X POST $BASE_URL/api/games/$GAME_ID/join \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"playerId\": \"'$PLAYER_ID'\"}' | jq .\necho ''\n\necho '7. 🎬 Iniciar Jogo'\ncurl -s -X POST $BASE_URL/api/games/$GAME_ID/start \\\n  -H 'Content-Type: application/json' \\\n  -d '{}' | jq .\necho ''\n\necho '8. 📊 Ver Estado do Jogo'\ncurl -s $BASE_URL/api/games/$GAME_ID/state | jq .\necho ''\n\necho '9. 👋 Ver Mão do Jogador'\ncurl -s $BASE_URL/api/games/$GAME_ID/players/$PLAYER_ID/hand | jq .\necho ''\n\necho '10. 🏆 Ver Pontuações'\ncurl -s $BASE_URL/api/games/$GAME_ID/scores | jq .\necho ''\n\necho '✅ TESTE COMPLETO FINALIZADO!'"
+    },
+
+    "VALORES_EXEMPLO": {
+      "PLAYER_ID_EXISTENTE": "cme6ev6d40000k5ij0kkvbnqe",
+      "EMAIL_EXISTENTE": "joao@teste.com",
+      "CORES_VALIDAS": ["RED", "BLUE", "GREEN", "YELLOW", "WILD"],
+      "STATUS_JOGO_VALIDOS": ["WAITING", "ACTIVE", "PAUSED", "FINISHED", "CANCELLED"]
+    },
+
+    "DICAS_IMPORTANTES": {
+      "1": "🔑 Sempre pegue o TOKEN do login para endpoints autenticados",
+      "2": "📋 Use GET /api/players para pegar o PLAYER_ID",
+      "3": "🎮 Crie um jogo primeiro, depois entre nele",
+      "4": "🃏 Veja sua mão antes de tentar jogar uma carta",
+      "5": "⚠️ Substitua SEU_GAME_ID, SEU_PLAYER_ID pelos valores reais",
+      "6": "🚀 Use o script bash para teste automático completo"
+    }
+  }
+} 

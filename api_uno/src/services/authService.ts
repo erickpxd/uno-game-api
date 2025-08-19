@@ -1,7 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../database/client";
 import { AuthUtils, TokenBlacklist } from "../utils/auth";
-
-const prisma = new PrismaClient();
 
 export interface RegisterUserData {
   username: string;

@@ -5,6 +5,7 @@ import {
   CardController,
   ScoreController,
 } from "../controllers";
+import authRoutes from "./authRoutes";
 
 const router = Router();
 
@@ -13,6 +14,9 @@ const playerController = new PlayerController();
 const gameController = new GameController();
 const cardController = new CardController();
 const scoreController = new ScoreController();
+
+// ========== ROTAS DE AUTENTICAÇÃO ==========
+router.use("/auth", authRoutes);
 
 // ========== ROTAS DE PLAYER ==========
 // Rotas originais

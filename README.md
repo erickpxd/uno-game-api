@@ -1,6 +1,20 @@
 # 🎴 UNO API - Jogo de Cartas
 
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-5.x-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Jest](https://img.shields.io/badge/Tests-Jest-99425B?logo=jest&logoColor=white)](https://jestjs.io/)
+[![ESLint](https://img.shields.io/badge/Lint-ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 API RESTful para o jogo UNO desenvolvida com Node.js, TypeScript, Express, Prisma e PostgreSQL.
+
+> Documentação detalhada:
+> - Guia Postman: [`docs/POSTMAN_INSTRUCTIONS.md`](docs/POSTMAN_INSTRUCTIONS.md)
+> - Monads/Validação funcional: [`docs/MONADS_DOCUMENTATION.md`](docs/MONADS_DOCUMENTATION.md)
 
 ## 📋 Índice
 
@@ -12,7 +26,6 @@ API RESTful para o jogo UNO desenvolvida com Node.js, TypeScript, Express, Prism
 - [Endpoints da API](#endpoints-da-api)
 - [Estrutura do Projeto](#estrutura-do-projeto)
 - [Testes](#testes)
-- [Contribuição](#contribuição)
 
 ## 🎯 Sobre o Projeto
 
@@ -51,7 +64,7 @@ Antes de começar, você precisa ter instalado:
 ### 1. Clone o repositório
 ```bash
 git clone <url-do-repositorio>
-cd api_uno
+cd uno-grupo3/api_uno
 ```
 
 ### 2. Instale as dependências
@@ -61,7 +74,7 @@ npm install
 
 ### 3. Configure as variáveis de ambiente
 ```bash
-# Crie o arquivo .env na raiz do projeto
+# Crie o arquivo .env em uno-grupo3/api_uno
 DATABASE_URL="postgresql://postgres:password123@localhost:5432/uno_game"
 JWT_SECRET="uno_jwt_secret_key_2024"
 PORT=3000
@@ -176,25 +189,27 @@ curl -X POST http://localhost:3000/api/auth/register \
 ## 📁 Estrutura do Projeto
 
 ```
-api_uno/
-├── src/
-│   ├── controllers/     # Controladores da API
-│   ├── services/        # Lógica de negócio
-│   ├── repositories/    # Acesso aos dados
-│   ├── routes/          # Definição das rotas
-│   ├── middleware/      # Middlewares (auth, validação, etc)
-│   ├── types/           # Definições de tipos TypeScript
-│   ├── utils/           # Utilitários
-│   ├── config/          # Configurações
-│   ├── database/        # Cliente do banco
-│   └── tests/           # Testes unitários e integração
-├── prisma/
-│   ├── schema.prisma    # Schema do banco de dados
-│   └── migrations/      # Migrações do banco
-├── docker-compose.yml   # Docker completo
-├── docker-compose.db.yml # Só PostgreSQL
-├── dockerfile           # Imagem Docker da aplicação
-└── package.json         # Dependências e scripts
+uno-grupo3/
+├── api_uno/
+│   ├── src/
+│   │   ├── controllers/     # Controladores da API
+│   │   ├── services/        # Lógica de negócio
+│   │   ├── repositories/    # Acesso aos dados
+│   │   ├── routes/          # Definição das rotas
+│   │   ├── middleware/      # Middlewares (auth, validação, etc)
+│   │   ├── types/           # Definições de tipos TypeScript
+│   │   ├── utils/           # Utilitários
+│   │   ├── config/          # Configurações
+│   │   ├── database/        # Cliente do banco
+│   │   └── tests/           # Testes unitários e integração
+│   ├── prisma/
+│   │   ├── schema.prisma    # Schema do banco de dados
+│   │   └── migrations/      # Migrações do banco
+│   ├── docker-compose.yml   # Docker completo
+│   ├── docker-compose.db.yml # Só PostgreSQL
+│   ├── dockerfile           # Imagem Docker da aplicação
+│   └── package.json         # Dependências e scripts
+└── README.md                # Este arquivo
 ```
 
 ## 🧪 Testes
@@ -281,13 +296,6 @@ A API implementa todas as regras oficiais do UNO:
 - Controle de direção do jogo
 - Sistema de pontuação
 
-## 🤝 Contribuição
-
-1. Faça o fork do projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abra um Pull Request
 
 ## 📄 Licença
 
@@ -296,6 +304,7 @@ Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalh
 ## 👥 Autores
 
 - **Grupo 3** - *Desenvolvimento inicial*
+
 
 ## 📞 Suporte
 
@@ -307,5 +316,3 @@ Se você encontrar algum problema ou tiver dúvidas:
 4. Consulte a documentação da API
 
 ---
-
-⭐ **Dê uma estrela se este projeto te ajudou!**

@@ -332,7 +332,7 @@ export class GameController {
         return;
       }
 
-      res.json(formatResponse(true, game, "Jogo encontrado"));
+      res.status(200).json(formatResponse(true, game, "Jogo encontrado"));
     } catch (error: any) {
       res
         .status(500)
@@ -359,7 +359,7 @@ export class GameController {
       }
 
       const game = await this.gameService.updateGame(`${id}`, req.body);
-      res.json(formatResponse(true, game, "Jogo atualizado com sucesso"));
+      res.status(200).json(formatResponse(true, game, "Jogo atualizado com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -381,7 +381,7 @@ export class GameController {
     try {
       const { id } = req.params;
       await this.gameService.deleteGame(`${id}`);
-      res.json(formatResponse(true, null, "Jogo excluído com sucesso"));
+      res.status(200).json(formatResponse(true, null, "Jogo excluído com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res

@@ -4,8 +4,8 @@ describe('Complete Validation Tests', () => {
   describe('validateCard', () => {
     it('deve validar carta com dados corretos', () => {
       const validCard = {
-        color: 'red',
-        value: '5',
+        color: 'RED',
+        value: 'FIVE',
         gameId: 'game123'
       };
 
@@ -17,44 +17,44 @@ describe('Complete Validation Tests', () => {
 
     it('deve rejeitar cor ausente', () => {
       const invalidCard = {
-        value: '5',
+        value: 'FIVE',
         gameId: 'game123'
       };
 
       const result = validateCard(invalidCard);
       
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('Cor é obrigatória e deve ser uma string');
+      expect(result.errors).toContain('Cor é obrigatória e deve ser um dos valores: RED, BLUE, GREEN, YELLOW, WILD');
     });
 
     it('deve rejeitar cor não string', () => {
       const invalidCard = {
         color: 123,
-        value: '5',
+        value: 'FIVE',
         gameId: 'game123'
       };
 
       const result = validateCard(invalidCard);
       
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('Cor é obrigatória e deve ser uma string');
+      expect(result.errors).toContain('Cor é obrigatória e deve ser um dos valores: RED, BLUE, GREEN, YELLOW, WILD');
     });
 
     it('deve rejeitar valor ausente', () => {
       const invalidCard = {
-        color: 'red',
+        color: 'RED',
         gameId: 'game123'
       };
 
       const result = validateCard(invalidCard);
       
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('Valor é obrigatório e deve ser uma string');
+      expect(result.errors).toContain('Valor é obrigatório e deve ser um dos valores válidos: ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR');
     });
 
     it('deve rejeitar valor não string', () => {
       const invalidCard = {
-        color: 'red',
+        color: 'RED',
         value: 5,
         gameId: 'game123'
       };
@@ -62,12 +62,12 @@ describe('Complete Validation Tests', () => {
       const result = validateCard(invalidCard);
       
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('Valor é obrigatório e deve ser uma string');
+      expect(result.errors).toContain('Valor é obrigatório e deve ser um dos valores válidos: ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR');
     });
 
     it('deve rejeitar gameId ausente', () => {
       const invalidCard = {
-        color: 'red',
+        color: 'RED',
         value: '5'
       };
 
@@ -79,8 +79,8 @@ describe('Complete Validation Tests', () => {
 
     it('deve rejeitar gameId não string', () => {
       const invalidCard = {
-        color: 'red',
-        value: '5',
+        color: 'RED',
+        value: 'FIVE',
         gameId: 123
       };
 
@@ -101,8 +101,8 @@ describe('Complete Validation Tests', () => {
       
       expect(result.isValid).toBe(false);
       expect(result.errors.length).toBe(3);
-      expect(result.errors).toContain('Cor é obrigatória e deve ser uma string');
-      expect(result.errors).toContain('Valor é obrigatório e deve ser uma string');
+      expect(result.errors).toContain('Cor é obrigatória e deve ser um dos valores: RED, BLUE, GREEN, YELLOW, WILD');
+      expect(result.errors).toContain('Valor é obrigatório e deve ser um dos valores válidos: ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR');
       expect(result.errors).toContain('ID do jogo é obrigatório e deve ser uma string');
     });
   });
@@ -112,7 +112,8 @@ describe('Complete Validation Tests', () => {
       const validScore = {
         playerId: 'player123',
         gameId: 'game123',
-        score: 100
+        score: 100,
+        position: 1
       };
 
       const result = validateScore(validScore);
@@ -124,7 +125,8 @@ describe('Complete Validation Tests', () => {
     it('deve rejeitar playerId ausente', () => {
       const invalidScore = {
         gameId: 'game123',
-        score: 100
+        score: 100,
+        position: 1
       };
 
       const result = validateScore(invalidScore);
@@ -137,7 +139,8 @@ describe('Complete Validation Tests', () => {
       const invalidScore = {
         playerId: 123,
         gameId: 'game123',
-        score: 100
+        score: 100,
+        position: 1
       };
 
       const result = validateScore(invalidScore);
@@ -149,7 +152,8 @@ describe('Complete Validation Tests', () => {
     it('deve rejeitar gameId ausente', () => {
       const invalidScore = {
         playerId: 'player123',
-        score: 100
+        score: 100,
+        position: 1
       };
 
       const result = validateScore(invalidScore);
@@ -162,7 +166,8 @@ describe('Complete Validation Tests', () => {
       const invalidScore = {
         playerId: 'player123',
         gameId: 123,
-        score: 100
+        score: 100,
+        position: 1
       };
 
       const result = validateScore(invalidScore);
@@ -174,7 +179,8 @@ describe('Complete Validation Tests', () => {
     it('deve rejeitar score ausente', () => {
       const invalidScore = {
         playerId: 'player123',
-        gameId: 'game123'
+        gameId: 'game123',
+        position: 1
       };
 
       const result = validateScore(invalidScore);
@@ -187,7 +193,8 @@ describe('Complete Validation Tests', () => {
       const invalidScore = {
         playerId: 'player123',
         gameId: 'game123',
-        score: 'cem'
+        score: 'cem',
+        position: 1
       };
 
       const result = validateScore(invalidScore);
@@ -200,7 +207,8 @@ describe('Complete Validation Tests', () => {
       const validScore = {
         playerId: 'player123',
         gameId: 'game123',
-        score: 0
+        score: 0,
+        position: 1
       };
 
       const result = validateScore(validScore);
@@ -219,10 +227,11 @@ describe('Complete Validation Tests', () => {
       const result = validateScore(invalidScore);
       
       expect(result.isValid).toBe(false);
-      expect(result.errors.length).toBe(3);
+      expect(result.errors.length).toBe(4);
       expect(result.errors).toContain('ID do jogador é obrigatório e deve ser uma string');
       expect(result.errors).toContain('ID do jogo é obrigatório e deve ser uma string');
       expect(result.errors).toContain('Pontuação é obrigatória e deve ser um número');
+      expect(result.errors).toContain('Posição é obrigatória e deve ser um número');
     });
   });
 }); 

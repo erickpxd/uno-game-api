@@ -9,6 +9,21 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Modelo para usuários autenticados
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relacionamentos
+  players Player[] // Um usuário pode ter múltiplos personagens/jogadores
+  
+  @@map("users")
+}
+
 model Player {
   id        String   @id @default(cuid())
   name      String
@@ -16,14 +31,18 @@ model Player {
   email     String   @unique
   username  String   @unique
   password  String
+  userId    String?  // Relacionamento com User (opcional para compatibilidade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   
   // Relacionamentos
-  scores       Score[]
-  gameStates   GameState[] // Para rastrear o estado do jogador em cada jogo
-  playedCards  PlayedCard[] // Para histórico de cartas jogadas
-  cards        Card[] // Cartas na mão do jogador
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  scores      Score[]
+  gameStates  GameState[] // Para rastrear o estado do jogador em cada jogo
+  playedCards PlayedCard[] // Para histórico de cartas jogadas
+  cards       Card[] // Cartas na mão do jogador
+  gameMoves   GameMove[] // Histórico de movimentos
+  currentGames Game[] @relation("CurrentPlayer") // Jogos onde é o jogador atual
   
   @@map("players")
 }
@@ -36,6 +55,8 @@ model Game {
   currentTurn  Int        @default(0) // Índice do jogador atual
   direction    Direction  @default(CLOCKWISE) // Direção do jogo
   topCardId    String?    // Carta no topo da pilha de descarte
+  currentPlayerId String? // ID do jogador atual
+  turnNumber   Int        @default(0) // Número do turno atual
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   
@@ -44,7 +65,9 @@ model Game {
   scores       Score[]
   gameStates   GameState[]
   playedCards  PlayedCard[]
+  gameMoves    GameMove[] // Histórico de movimentos
   topCard      Card?      @relation("TopCard", fields: [topCardId], references: [id])
+  currentPlayer Player?   @relation("CurrentPlayer", fields: [currentPlayerId], references: [id])
   
   @@map("games")
 }
@@ -64,6 +87,7 @@ model Card {
   player       Player?   @relation(fields: [playerId], references: [id], onDelete: SetNull)
   topCardGames Game[]    @relation("TopCard") // Para cartas que estão no topo da pilha
   playedCards  PlayedCard[]
+  gameMoves    GameMove[] // Movimentos que envolvem esta carta
   
   @@map("cards")
 }
@@ -120,11 +144,30 @@ model PlayedCard {
   timestamp    DateTime  @default(now())
   
   // Relacionamentos
-  game         Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  player       Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  card         Card      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  game         Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player       Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  card         Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
   
   @@map("played_cards")
+}
+
+// Novo modelo para rastrear movimentos do jogo
+model GameMove {
+  id          String      @id @default(cuid())
+  gameId      String
+  playerId    String
+  moveType    MoveType    // Tipo de movimento
+  description String      // Descrição do movimento
+  cardId      String?     // ID da carta envolvida (se aplicável)
+  turnNumber  Int         // Número do turno
+  timestamp   DateTime    @default(now())
+  
+  // Relacionamentos
+  game        Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player      Player      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  card        Card?       @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  
+  @@map("game_moves")
 }
 
 // Enums
@@ -176,4 +219,19 @@ enum CardPosition {
   DECK      // Na pilha de compra
   HAND      // Na mão do jogador
   DISCARD   // Na pilha de descarte
+}
+
+// Novo enum para tipos de movimento
+enum MoveType {
+  DEAL_CARDS     // Distribuir cartas
+  PLAY_CARD      // Jogar carta
+  DRAW_CARD      // Comprar carta
+  SAY_UNO        // Dizer UNO
+  CHALLENGE      // Desafiar jogador
+  SKIP_TURN      // Pular turno
+  REVERSE        // Inverter direção
+  DRAW_TWO       // +2
+  WILD           // Carta coringa
+  WILD_DRAW_FOUR // +4
+  GAME_END       // Fim do jogo
 }

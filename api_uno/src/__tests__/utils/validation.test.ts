@@ -51,7 +51,7 @@ describe('Validation Tests', () => {
       const result = validatePlayer(invalidPlayer);
       
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('Idade é obrigatória e deve ser um número positivo');
+      expect(result.errors).toContain('Idade deve ser pelo menos 13 anos');
     });
 
     it('deve rejeitar idade não numérica', () => {
@@ -64,7 +64,7 @@ describe('Validation Tests', () => {
       const result = validatePlayer(invalidPlayer);
       
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('Idade é obrigatória e deve ser um número positivo');
+      expect(result.errors).toContain('Idade deve ser pelo menos 13 anos');
     });
 
     it('deve rejeitar email inválido', () => {
@@ -105,7 +105,7 @@ describe('Validation Tests', () => {
       expect(result.isValid).toBe(false);
       expect(result.errors.length).toBe(3);
       expect(result.errors).toContain('Nome é obrigatório e deve ser uma string não vazia');
-      expect(result.errors).toContain('Idade é obrigatória e deve ser um número positivo');
+      expect(result.errors).toContain('Idade deve ser pelo menos 13 anos');
       expect(result.errors).toContain('Email é obrigatório e deve ter um formato válido');
     });
   });
@@ -146,7 +146,7 @@ describe('Validation Tests', () => {
       const result = validateGame(invalidGame);
       
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain('Status é obrigatório e deve ser uma string');
+      expect(result.errors).toContain('Status é obrigatório e deve ser um dos valores: WAITING, ACTIVE, PAUSED, FINISHED, CANCELLED');
     });
 
     it('deve rejeitar maxPlayers menor que 2', () => {
@@ -186,7 +186,7 @@ describe('Validation Tests', () => {
       expect(result.isValid).toBe(false);
       expect(result.errors.length).toBe(3);
       expect(result.errors).toContain('Título é obrigatório e deve ser uma string não vazia');
-      expect(result.errors).toContain('Status é obrigatório e deve ser uma string');
+      expect(result.errors).toContain('Status é obrigatório e deve ser um dos valores: WAITING, ACTIVE, PAUSED, FINISHED, CANCELLED');
       expect(result.errors).toContain('Número máximo de jogadores é obrigatório e deve ser no mínimo 2');
     });
   });

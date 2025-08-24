@@ -1,7 +1,6 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import morgan from "morgan";
 import routes from "./routes";
 import {
   errorHandler,
@@ -10,13 +9,16 @@ import {
   validateContentType,
 } from "./middleware";
 import { formatResponse } from "./utils/response";
+import { setupGlobalErrorHandling } from "./utils/logger";
 
 const app = express();
+
+// Configurar tratamento global de erros
+setupGlobalErrorHandling();
 
 // Middleware de segurança e logs
 app.use(helmet());
 app.use(cors());
-app.use(morgan("combined"));
 app.use(requestLogger);
 
 // Middleware de parsing

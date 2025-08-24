@@ -57,6 +57,7 @@ describe('GameController', () => {
           email: 'test@email.com',
           username: 'testuser',
           password: 'hashed',
+          userId: null,
           createdAt: new Date(),
           updatedAt: new Date()
         }
@@ -125,6 +126,8 @@ describe('GameController', () => {
         currentTurn: 0,
         direction: 'CLOCKWISE' as const,
         topCardId: null,
+        currentPlayerId: null,
+        turnNumber: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
         scores: []
@@ -173,6 +176,8 @@ describe('GameController', () => {
           currentTurn: 0,
           direction: 'CLOCKWISE' as const,
           topCardId: null,
+          currentPlayerId: null,
+          turnNumber: 1,
           createdAt: new Date(),
           updatedAt: new Date(),
           scores: [],
@@ -541,6 +546,8 @@ describe('GameController', () => {
         currentTurn: 0,
         direction: 'CLOCKWISE' as const,
         topCardId: null,
+        currentPlayerId: null,
+        turnNumber: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
         scores: []
@@ -675,6 +682,7 @@ describe('GameController', () => {
         email: 'current@email.com',
         username: 'current',
         password: 'hashed',
+        userId: null,
         createdAt: new Date(),
         updatedAt: new Date(),
         isCurrentTurn: true

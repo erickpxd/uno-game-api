@@ -30,7 +30,8 @@ export class MemoizationMiddleware {
         if (this.config.enableLogging) {
           console.log(`[Cache] Hit para: ${cacheKey}`);
         }
-        res.json(cachedResponse);
+        res.setHeader("Content-Type", 'application/json; charset=utf-8')
+        res.send(cachedResponse);
         return;
       }
     }
@@ -52,6 +53,7 @@ export class MemoizationMiddleware {
     // Interceptar método send
     res.send = function(this: Response, body: any): Response {
       if (res.statusCode === 200) {
+        console.log('trying to set cache from send')
         self.cacheManager.set(cacheKey, body);
       }
       return originalSend.call(this, body);
@@ -60,6 +62,7 @@ export class MemoizationMiddleware {
     // Interceptar método json
     res.json = function(this: Response, body: any): Response {
       if (res.statusCode === 200) {
+        console.log('trying to set cache from json')
         self.cacheManager.set(cacheKey, body);
       }
       return originalJson.call(this, body);

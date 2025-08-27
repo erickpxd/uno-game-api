@@ -78,11 +78,11 @@ export class UNOCacheConfig {
   static getDefaultConfig(): MemoizationConfig {
     return new MemoizationConfigBuilder()
       .setMaxSize(100)
-      .setTTL(300000) // 5 minutos
-      .includePaths(['/api/*'])
+      .setTTL(30000) // 5 minutos
+      .includePaths(['/api/*', '/profile'])
       .includeMethods(['GET'])
-      .enableLogging(false)
-      .setCleanupInterval(300000) // 5 minutos
+      .enableLogging(true)
+      .setCleanupInterval(30000) // 5 minutos
       .build();
   }
 }

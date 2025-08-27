@@ -8,8 +8,16 @@ export class CacheKeyGenerator {
     const query = JSON.stringify(req.query);
     const body = JSON.stringify(req.body);
     
-    // Criar string única combinando todos os elementos
-    const keyString = `${method}:${path}:${query}:${body}`;
+    // This key is not enought. If two users call the same endpoint, they second one will receive the cached information
+    // I validated it with the GetUser endpoint. The second token is receiving the first token response.
+    let keyString = `${method}:${path}:${query}:${body}`;
+
+    // Solution
+    const userToken = req.header("Authorization")
+
+    if (userToken) {
+        keyString += `:${userToken.replace("Bearer ", "")}`
+    }
     
     // Gerar hash MD5 para criar chave única e compacta
     return crypto.createHash('md5').update(keyString).digest('hex');

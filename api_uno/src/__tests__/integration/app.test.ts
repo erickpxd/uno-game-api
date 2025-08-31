@@ -17,6 +17,7 @@ describe('App', () => {
           games: "/api/games",
           cards: "/api/cards",
           scores: "/api/scores",
+          stats: "/api/stats",
         },
         docs: {
           health: "/health",

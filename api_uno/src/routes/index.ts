@@ -6,6 +6,7 @@ import {
   ScoreController,
 } from "../controllers";
 import authRoutes from "./authRoutes";
+import statsRoutes from "./statsRoutes";
 
 const router = Router();
 
@@ -17,6 +18,9 @@ const scoreController = new ScoreController();
 
 // ========== ROTAS DE AUTENTICAÇÃO ==========
 router.use("/auth", authRoutes);
+
+// ========== ROTAS DE ESTATÍSTICAS ==========
+router.use("/stats", statsRoutes);
 
 // ========== ROTAS DE PLAYER ==========
 // Rotas originais

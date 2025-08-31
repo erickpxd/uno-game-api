@@ -8,6 +8,7 @@ import {
   notFoundHandler,
   requestLogger,
   validateContentType,
+  trackingMiddleware,
 } from "./middleware";
 import { formatResponse } from "./utils/response";
 
@@ -18,6 +19,9 @@ app.use(helmet());
 app.use(cors());
 app.use(morgan("combined"));
 app.use(requestLogger);
+
+// Middleware de rastreamento (deve vir antes das rotas)
+app.use(trackingMiddleware());
 
 // Middleware de parsing
 app.use(express.json({ limit: "10mb" }));
@@ -48,6 +52,7 @@ app.get("/", (req, res) => {
       games: "/api/games",
       cards: "/api/cards",
       scores: "/api/scores",
+      stats: "/api/stats",
     },
     docs: {
       health: "/health",

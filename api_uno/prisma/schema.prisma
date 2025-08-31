@@ -24,6 +24,7 @@ model Player {
   gameStates   GameState[] // Para rastrear o estado do jogador em cada jogo
   playedCards  PlayedCard[] // Para histórico de cartas jogadas
   cards        Card[] // Cartas na mão do jogador
+  apiTracking  ApiTracking[] // Rastreamento de uso da API
   
   @@map("players")
 }
@@ -176,4 +177,20 @@ enum CardPosition {
   DECK      // Na pilha de compra
   HAND      // Na mão do jogador
   DISCARD   // Na pilha de descarte
+}
+
+// Modelo para rastreamento de uso da API
+model ApiTracking {
+  id             String   @id @default(cuid())
+  endpointAccess String   // O caminho do endpoint (e.g., /api/users)
+  requestMethod  String   // Método HTTP utilizado (GET, POST, etc.)
+  statusCode     Int      // O código de status HTTP retornado (e.g., 200, 404)
+  responseTime   Int      // Tempo de resposta em milissegundos
+  timestamp     DateTime @default(now())
+  userId        String?   // Campo opcional para rastrear dados específicos de usuários
+  
+  // Relacionamento opcional com Player
+  player        Player?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  @@map("api_tracking")
 }

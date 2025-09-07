@@ -587,6 +587,18 @@ paths:
           schema:
             type: string
           example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [playerId]
+              properties:
+                playerId:
+                  type: string
+                  example: "clx1234567890abcdef"
+                  description: "ID do jogador que está entrando na partida"
       responses:
         "200":
           description: Jogador entrou na partida
@@ -617,6 +629,18 @@ paths:
           schema:
             type: string
           example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [playerId]
+              properties:
+                playerId:
+                  type: string
+                  example: "clx1234567890abcdef"
+                  description: "ID do jogador que está saindo da partida"
       responses:
         "200":
           description: Jogador saiu da partida

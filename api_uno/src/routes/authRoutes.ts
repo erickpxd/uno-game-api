@@ -17,12 +17,12 @@ router.post("/login", authController.login.bind(authController));
 router.post("/logout", authController.logout.bind(authController));
 
 // 4. Get user profile - GET /auth/profile
+const defaultCache = new MemoizationMiddleware(UNOCacheConfig.getDefaultConfig());
 router.get(
   "/profile",
+  defaultCache.middleware,
   authenticateToken,
   authController.getProfile.bind(authController)
 );
-const defaultCache = new MemoizationMiddleware(UNOCacheConfig.getDefaultConfig());
-router.get('/profile', defaultCache.middleware, authenticateToken, (req, res) => authController.getProfile(req, res));
 
 export default router;

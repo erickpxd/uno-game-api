@@ -1,25 +1,83 @@
 import { Router } from "express";
 import { GameController } from "../controllers";
+import { authenticateToken } from "../middleware/authMiddleware";
 
 const router = Router();
 const gameController = new GameController();
 
-router.post("/", (req, res) => gameController.create(req, res));
-router.get("/:id", (req, res) => gameController.getById(req, res));
-router.put("/:id", (req, res) => gameController.update(req, res));
-router.delete("/:id", (req, res) => gameController.delete(req, res));
+// Rotas básicas de CRUD
+router.post("/", authenticateToken, gameController.create.bind(gameController));
+router.get(
+  "/:id",
+  authenticateToken,
+  gameController.getById.bind(gameController)
+);
+router.put(
+  "/:id",
+  authenticateToken,
+  gameController.update.bind(gameController)
+);
+router.delete(
+  "/:id",
+  authenticateToken,
+  gameController.delete.bind(gameController)
+);
 
-// Novas rotas para funcionalidades do jogo UNO
-router.post("/:gameId/join", gameController.joinGame);
-router.post("/:gameId/start", gameController.startGame);
-router.post("/:gameId/leave", gameController.leaveGame);
-router.post("/:gameId/end", gameController.endGame);
-router.get("/:gameId/state", gameController.getGameState);
-router.get("/:gameId/players", gameController.getGamePlayers);
-router.get("/:gameId/current-player", gameController.getCurrentPlayer);
-router.post("/:gameId/draw-card", gameController.drawCard);
-router.get("/:gameId/scores", gameController.getCurrentScores);
-router.post("/:gameId/play-card", gameController.playCard);
-router.get("/:gameId/players/:playerId/hand", gameController.getPlayerHand);
+// Rotas do jogo UNO
+router.post(
+  "/:gameId/join",
+  authenticateToken,
+  gameController.joinGame.bind(gameController)
+);
+router.post(
+  "/:gameId/start",
+  authenticateToken,
+  gameController.startGame.bind(gameController)
+);
+router.post(
+  "/:gameId/leave",
+  authenticateToken,
+  gameController.leaveGame.bind(gameController)
+);
+router.post(
+  "/:gameId/end",
+  authenticateToken,
+  gameController.endGame.bind(gameController)
+);
+router.get(
+  "/:gameId/state",
+  authenticateToken,
+  gameController.getGameState.bind(gameController)
+);
+router.get(
+  "/:gameId/players",
+  authenticateToken,
+  gameController.getGamePlayers.bind(gameController)
+);
+router.get(
+  "/:gameId/current-player",
+  authenticateToken,
+  gameController.getCurrentPlayer.bind(gameController)
+);
+router.post(
+  "/:gameId/draw-card",
+  authenticateToken,
+  gameController.drawCard.bind(gameController)
+);
+router.get(
+  "/:gameId/scores",
+  authenticateToken,
+  gameController.getCurrentScores.bind(gameController)
+);
+router.post(
+  "/:gameId/play-card",
+  authenticateToken,
+  gameController.playCard.bind(gameController)
+);
+router.get(
+  "/:gameId/players/:playerId/hand",
+  authenticateToken,
+  gameController.getPlayerHand.bind(gameController)
+);
 
 export default router;

@@ -15,10 +15,11 @@ const startServer = async () => {
 
     // Iniciar servidor
     const server = app.listen(config.port, () => {
-      logInfo(`Servidor rodando na porta ${config.port}`);
-      logInfo(`API disponível em: http://localhost:${config.port}`);
-      logInfo(`Health check: http://localhost:${config.port}/health`);
-      logInfo(`Ambiente: ${config.nodeEnv}`);
+      console.log(`🚀 Servidor rodando na porta ${config.port}`);
+      console.log(`📖 API disponível em: http://localhost:${config.port}`);
+      console.log(`🏥 Health check: http://localhost:${config.port}/health`);
+      console.log(`🌍 Ambiente: ${config.nodeEnv}`);
+      console.log("Documentação disponível em http://localhost:3000/api-docs");
     });
 
     // Graceful shutdown

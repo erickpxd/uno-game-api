@@ -1,12 +1,25 @@
 import { Router } from "express";
 import { CardController } from "../controllers";
+import { authenticateToken } from "../middleware/authMiddleware";
 
 const router = Router();
 const cardController = new CardController();
 
-router.post("/", (req, res) => cardController.create(req, res));
-router.get("/:id", (req, res) => cardController.getById(req, res));
-router.put("/:id", (req, res) => cardController.update(req, res));
-router.delete("/:id", (req, res) => cardController.delete(req, res));
+router.post("/", authenticateToken, cardController.create.bind(cardController));
+router.get(
+  "/:id",
+  authenticateToken,
+  cardController.getById.bind(cardController)
+);
+router.put(
+  "/:id",
+  authenticateToken,
+  cardController.update.bind(cardController)
+);
+router.delete(
+  "/:id",
+  authenticateToken,
+  cardController.delete.bind(cardController)
+);
 
 export default router;

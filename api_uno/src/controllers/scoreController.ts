@@ -10,7 +10,7 @@ export class ScoreController {
     this.scoreService = new ScoreService();
   }
 
-  async create(req: Request, res: Response): Promise<void> {
+  create = async (req: Request, res: Response): Promise<void> => {
     try {
       const validation = validateScore(req.body);
 
@@ -42,9 +42,9 @@ export class ScoreController {
           ])
         );
     }
-  }
+  };
 
-  async getById(req: Request, res: Response): Promise<void> {
+  getById = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const score = await this.scoreService.getScoreById(`${id}`);
@@ -66,9 +66,9 @@ export class ScoreController {
           ])
         );
     }
-  }
+  };
 
-  async update(req: Request, res: Response): Promise<void> {
+  update = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const validation = validateScore(req.body);
@@ -99,9 +99,9 @@ export class ScoreController {
           ])
         );
     }
-  }
+  };
 
-  async delete(req: Request, res: Response): Promise<void> {
+  delete = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       await this.scoreService.deleteScore(`${id}`);
@@ -121,5 +121,5 @@ export class ScoreController {
           ])
         );
     }
-  }
+  };
 }

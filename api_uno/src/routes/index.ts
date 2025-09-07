@@ -1,31 +1,26 @@
+// export default router;
+
 import { Router } from "express";
-import {
-  PlayerController,
-  GameController,
-  CardController,
-  ScoreController,
-} from "../controllers";
 import authRoutes from "./authRoutes";
+import cardRoutes from "./cardRoutes";
+import gameRoutes from "./gameRoutes";
+import playerRoutes from "./playerRoutes";
+import scoreRoutes from "./scoreRoutes";
 import unoGameRoutes from "./unoGameRoutes";
+import { PlayerController, CardController, GameController, ScoreController } from "../controllers";
 
-const router = Router();
-
-// Instâncias dos controllers
 const playerController = new PlayerController();
 const gameController = new GameController();
 const cardController = new CardController();
 const scoreController = new ScoreController();
 
-// ========== ROTAS DE AUTENTICAÇÃO ==========
-router.use("/auth", authRoutes);
+const router = Router();
 
-// ========== ROTAS DE PLAYER ==========
-// Rotas originais
-router.get("/players", (req, res) => playerController.getAll(req, res));
-router.post("/players", (req, res) => playerController.create(req, res));
-router.get("/players/:id", (req, res) => playerController.getById(req, res));
-router.put("/players/:id", (req, res) => playerController.update(req, res));
-router.delete("/players/:id", (req, res) => playerController.delete(req, res));
+router.use("/auth", authRoutes);
+router.use("/cards", cardRoutes);
+router.use("/games", gameRoutes);
+router.use("/players", playerRoutes);
+router.use("/scores", scoreRoutes);
 
 // ========== NOVAS ROTAS COM RESULT MONAD ==========
 // Rota para demonstrar Result Monad em ação

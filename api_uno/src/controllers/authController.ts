@@ -4,7 +4,7 @@ import { AuthenticatedRequest } from "../middleware/authMiddleware";
 
 export class AuthController {
   // 1. Register user
-  async register(req: Request, res: Response) {
+  register = async (req: Request, res: Response) => {
     try {
       const { username, email, password } = req.body;
 
@@ -30,10 +30,10 @@ export class AuthController {
       console.error("Registration error:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
-  }
+  };
 
   // 2. Login user
-  async login(req: Request, res: Response) {
+  login = async (req: Request, res: Response) => {
     try {
       const { email, password } = req.body;
 
@@ -55,10 +55,10 @@ export class AuthController {
       console.error("Login error:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
-  }
+  };
 
   // 3. Logout user
-  async logout(req: AuthenticatedRequest, res: Response) {
+  logout = async (req: AuthenticatedRequest, res: Response) => {
     try {
       const authHeader = req.headers.authorization;
       const token = authHeader && authHeader.split(" ")[1]; // Bearer TOKEN
@@ -74,10 +74,10 @@ export class AuthController {
       console.error("Logout error:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
-  }
+  };
 
   // 4. Get user profile
-  async getProfile(req: AuthenticatedRequest, res: Response) {
+  getProfile = async (req: AuthenticatedRequest, res: Response) => {
     try {
       if (!req.user) {
         return res.status(401).json({ error: "User not authenticated" });
@@ -94,5 +94,5 @@ export class AuthController {
       console.error("Get profile error:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
-  }
+  };
 }

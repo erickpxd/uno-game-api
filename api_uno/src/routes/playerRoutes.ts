@@ -1,13 +1,31 @@
 import { Router } from "express";
 import { PlayerController } from "../controllers";
+import { authenticateToken } from "../middleware/authMiddleware";
 
 const router = Router();
 const playerController = new PlayerController();
 
-router.get("/", (req, res) => playerController.getAll(req, res));
-router.post("/", (req, res) => playerController.create(req, res));
-router.get("/:id", (req, res) => playerController.getById(req, res));
-router.put("/:id", (req, res) => playerController.update(req, res));
-router.delete("/:id", (req, res) => playerController.delete(req, res));
+// Aqui usamos o bind(playerController) para manter o this da classe
+router.get("/", playerController.getAll.bind(playerController));
+router.post(
+  "/",
+  authenticateToken,
+  playerController.create.bind(playerController)
+);
+router.get(
+  "/:id",
+  authenticateToken,
+  playerController.getById.bind(playerController)
+);
+router.put(
+  "/:id",
+  authenticateToken,
+  playerController.update.bind(playerController)
+);
+router.delete(
+  "/:id",
+  authenticateToken,
+  playerController.delete.bind(playerController)
+);
 
 export default router;

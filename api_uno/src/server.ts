@@ -18,6 +18,7 @@ const startServer = async () => {
       console.log(`📖 API disponível em: http://localhost:${config.port}`);
       console.log(`🏥 Health check: http://localhost:${config.port}/health`);
       console.log(`🌍 Ambiente: ${config.nodeEnv}`);
+      console.log("Documentação disponível em http://localhost:3000/api-docs");
     });
 
     // Graceful shutdown

@@ -1,0 +1,739 @@
+openapi: 3.0.0
+info:
+  title: UNO Game API
+  description: API completa para gerenciamento do jogo UNO
+  version: 1.0.0
+  contact:
+    name: Suporte UNO API
+    email: suporte@example.com
+
+servers:
+  - url: http://localhost:3000
+    description: Servidor de desenvolvimento
+
+tags:
+  - name: Authentication
+    description: Operações de autenticação de usuários
+  - name: Players
+    description: Gerenciamento de jogadores
+  - name: Games
+    description: Operações relacionadas a partidas de UNO
+  - name: Cards
+    description: Gerenciamento de cartas e ações do jogo
+  - name: Scores
+    description: Operações com pontuações
+
+paths:
+  /api/auth/register:
+    post:
+      tags: [Authentication]
+      summary: Registrar novo usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: "Novo Jogador"
+                email:
+                  type: string
+                  format: email
+                  example: "novojogador@example.com"
+                password:
+                  type: string
+                  format: password
+                  example: "senha123"
+                age:
+                  type: integer
+                  example: 25
+      responses:
+        "201":
+          description: Usuário criado com sucesso
+        "400":
+          description: Dados inválidos
+
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Fazer login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "jogador@example.com"
+                password:
+                  type: string
+                  format: password
+                  example: "senha123"
+      responses:
+        "200":
+          description: Login bem-sucedido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: Token JWT para autenticação
+        "401":
+          description: Credenciais inválidas
+
+  /api/auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Fazer logout
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logout bem-sucedido
+        "401":
+          description: Não autorizado
+
+  /api/auth/profile:
+    get:
+      tags: [Authentication]
+      summary: Obter perfil do usuário
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Perfil do usuário
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  email:
+                    type: string
+                  age:
+                    type: integer
+        "401":
+          description: Não autorizado
+
+  /api/players:
+    get:
+      tags: [Players]
+      summary: Listar todos os jogadores
+      responses:
+        "200":
+          description: Lista de jogadores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Player"
+
+    post:
+      tags: [Players]
+      summary: Criar novo jogador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "Alice"
+                age:
+                  type: integer
+                  example: 28
+                email:
+                  type: string
+                  format: email
+                  example: "alice@example.com"
+      responses:
+        "201":
+          description: Jogador criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /api/players/{id}:
+    get:
+      tags: [Players]
+      summary: Obter jogador por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Dados do jogador
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+        "404":
+          description: Jogador não encontrado
+
+    put:
+      tags: [Players]
+      summary: Atualizar jogador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "Alice Updated"
+                age:
+                  type: integer
+                  example: 29
+                email:
+                  type: string
+                  format: email
+                  example: "alice.updated@example.com"
+      responses:
+        "200":
+          description: Jogador atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+        "404":
+          description: Jogador não encontrado
+
+    delete:
+      tags: [Players]
+      summary: Excluir jogador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Jogador excluído com sucesso
+        "404":
+          description: Jogador não encontrado
+
+  /api/games:
+    post:
+      tags: [Games]
+      summary: Criar nova partida
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "UNO Championship"
+                status:
+                  type: string
+                  enum: [waiting, active, finished]
+                  example: "waiting"
+                maxPlayers:
+                  type: integer
+                  example: 4
+      responses:
+        "201":
+          description: Partida criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+
+  /api/games/{id}:
+    get:
+      tags: [Games]
+      summary: Obter partida por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Dados da partida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+        "404":
+          description: Partida não encontrada
+
+    put:
+      tags: [Games]
+      summary: Atualizar partida
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "UNO Championship Finals"
+                status:
+                  type: string
+                  enum: [waiting, active, finished]
+                  example: "active"
+                maxPlayers:
+                  type: integer
+                  example: 6
+      responses:
+        "200":
+          description: Partida atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+        "404":
+          description: Partida não encontrada
+
+    delete:
+      tags: [Games]
+      summary: Excluir partida
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Partida excluída com sucesso
+        "404":
+          description: Partida não encontrada
+
+  /api/games/{gameId}/join:
+    post:
+      tags: [Games]
+      summary: Entrar em uma partida
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  example: "player123"
+      responses:
+        "200":
+          description: Jogador entrou na partida
+        "400":
+          description: Não foi possível entrar na partida
+
+  /api/games/{gameId}/leave:
+    post:
+      tags: [Games]
+      summary: Sair de uma partida
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  example: "player123"
+      responses:
+        "200":
+          description: Jogador saiu da partida
+        "400":
+          description: Não foi possível sair da partida
+
+  /api/games/{gameId}/start:
+    post:
+      tags: [Games]
+      summary: Iniciar partida
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Partida iniciada
+        "400":
+          description: Não foi possível iniciar a partida
+
+  /api/games/{gameId}/end:
+    post:
+      tags: [Games]
+      summary: Finalizar partida
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Partida finalizada
+        "400":
+          description: Não foi possível finalizar a partida
+
+  /api/games/{gameId}/state:
+    get:
+      tags: [Games]
+      summary: Obter estado atual da partida
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Estado da partida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+        "404":
+          description: Partida não encontrada
+
+  /api/games/{gameId}/players:
+    get:
+      tags: [Games]
+      summary: Obter jogadores da partida
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de jogadores na partida
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Player"
+
+  /api/games/{gameId}/current-player:
+    get:
+      tags: [Games]
+      summary: Obter jogador atual
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Jogador da vez
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /api/cards/play:
+    post:
+      tags: [Cards]
+      summary: Jogar uma carta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  example: "player123"
+                cardId:
+                  type: string
+                  example: "card456"
+                gameId:
+                  type: string
+                  example: "game789"
+                chosenColor:
+                  type: string
+                  enum: [red, blue, green, yellow]
+                  example: "blue"
+      responses:
+        "200":
+          description: Carta jogada com sucesso
+        "400":
+          description: Jogada inválida
+
+  /api/cards/draw:
+    post:
+      tags: [Cards]
+      summary: Comprar uma carta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  example: "player123"
+                gameId:
+                  type: string
+                  example: "game789"
+      responses:
+        "200":
+          description: Carta comprada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+
+  /api/games/{gameId}/discard-top:
+    get:
+      tags: [Cards]
+      summary: Obter carta do topo do descarte
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Carta do topo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+
+  /api/games/{gameId}/players/{playerId}/hand:
+    get:
+      tags: [Cards]
+      summary: Obter mão do jogador
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cartas na mão do jogador
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Card"
+
+  /api/scores:
+    post:
+      tags: [Scores]
+      summary: Registrar pontuação
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  example: "player123"
+                gameId:
+                  type: string
+                  example: "game789"
+                score:
+                  type: integer
+                  example: 200
+      responses:
+        "201":
+          description: Pontuação registrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Score"
+
+  /api/games/{gameId}/scores:
+    get:
+      tags: [Scores]
+      summary: Obter pontuações de uma partida
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de pontuações
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Score"
+
+  /api/players/{playerId}/scores:
+    get:
+      tags: [Scores]
+      summary: Obter pontuações de um jogador
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de pontuações
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Score"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Player:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        age:
+          type: integer
+        email:
+          type: string
+          format: email
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Game:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+          enum: [waiting, active, finished]
+        maxPlayers:
+          type: integer
+        currentPlayers:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    GameState:
+      type: object
+      properties:
+        status:
+          type: string
+        currentPlayer:
+          type: string
+        direction:
+          type: string
+          enum: [clockwise, counterclockwise]
+        deckCount:
+          type: integer
+        discardTop:
+          $ref: "#/components/schemas/Card"
+
+    Card:
+      type: object
+      properties:
+        id:
+          type: string
+        color:
+          type: string
+          enum: [red, blue, green, yellow, wild]
+        value:
+          type: string
+        type:
+          type: string
+          enum: [number, skip, reverse, draw-two, wild, wild-draw-four]
+
+    Score:
+      type: object
+      properties:
+        id:
+          type: string
+        playerId:
+          type: string
+        gameId:
+          type: string
+        score:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time

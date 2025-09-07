@@ -20,8 +20,8 @@ describe("PlayerController", () => {
   let playerController: PlayerController;
 
   beforeEach(() => {
-    mockJson = jest.fn().mockReturnThis();
-    mockStatus = jest.fn().mockReturnThis();
+    mockJson = jest.fn();
+    mockStatus = jest.fn().mockReturnValue({ json: mockJson });
     
     mockResponse = {
       json: mockJson,

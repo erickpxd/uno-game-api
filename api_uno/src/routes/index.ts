@@ -9,6 +9,7 @@ import playerRoutes from "./playerRoutes";
 import scoreRoutes from "./scoreRoutes";
 import unoGameRoutes from "./unoGameRoutes";
 import { PlayerController, CardController, GameController, ScoreController } from "../controllers";
+import { authenticateToken } from "../middleware/authMiddleware";
 
 const playerController = new PlayerController();
 const gameController = new GameController();
@@ -21,12 +22,12 @@ const router = Router();
 router.use("/stats", statsRoutes);
 
 // ========== ROTAS DE PLAYER ==========
-// Rotas originais
-router.get("/players", playerController.getAll);
-router.post("/players", playerController.create);
-router.get("/players/:id", playerController.getById);
-router.put("/players/:id", playerController.update);
-router.delete("/players/:id", playerController.delete);
+// Rotas originais (protegidas com autenticação)
+router.get("/players", authenticateToken, playerController.getAll);
+router.post("/players", authenticateToken, playerController.create);
+router.get("/players/:id", authenticateToken, playerController.getById);
+router.put("/players/:id", authenticateToken, playerController.update);
+router.delete("/players/:id", authenticateToken, playerController.delete);
 router.use("/auth", authRoutes);
 router.use("/cards", cardRoutes);
 router.use("/games", gameRoutes);
@@ -42,37 +43,37 @@ router.post("/players/errors", (req, res) => playerController.createWithErrorAcc
 router.post("/players/transform", (req, res) => playerController.createWithTransformation(req, res));
 
 // ========== ROTAS DE GAME ==========
-router.post("/games", (req, res) => gameController.create(req, res));
-router.get("/games/:id", (req, res) => gameController.getById(req, res));
-router.put("/games/:id", (req, res) => gameController.update(req, res));
-router.delete("/games/:id", (req, res) => gameController.delete(req, res));
+router.post("/games", authenticateToken, (req, res) => gameController.create(req, res));
+router.get("/games/:id", authenticateToken, (req, res) => gameController.getById(req, res));
+router.put("/games/:id", authenticateToken, (req, res) => gameController.update(req, res));
+router.delete("/games/:id", authenticateToken, (req, res) => gameController.delete(req, res));
 
-// Rotas específicas do jogo UNO
-router.post("/games/:gameId/join", (req, res) => gameController.joinGame(req, res));
-router.post("/games/:gameId/start", (req, res) => gameController.startGame(req, res));
-router.post("/games/:gameId/leave", (req, res) => gameController.leaveGame(req, res));
-router.post("/games/:gameId/end", (req, res) => gameController.endGame(req, res));
-router.get("/games/:gameId/state", (req, res) => gameController.getGameState(req, res));
-router.get("/games/:gameId/players", (req, res) => gameController.getGamePlayers(req, res));
-router.get("/games/:gameId/current-player", (req, res) => gameController.getCurrentPlayer(req, res));
-router.post("/games/:gameId/draw-card", (req, res) => gameController.drawCard(req, res));
-router.get("/games/:gameId/scores", (req, res) => gameController.getCurrentScores(req, res));
-router.post("/games/:gameId/play-card", (req, res) => gameController.playCard(req, res));
-router.get("/games/:gameId/player/:playerId/hand", (req, res) => gameController.getPlayerHand(req, res));
+// Rotas específicas do jogo UNO (protegidas)
+router.post("/games/:gameId/join", authenticateToken, (req, res) => gameController.joinGame(req, res));
+router.post("/games/:gameId/start", authenticateToken, (req, res) => gameController.startGame(req, res));
+router.post("/games/:gameId/leave", authenticateToken, (req, res) => gameController.leaveGame(req, res));
+router.post("/games/:gameId/end", authenticateToken, (req, res) => gameController.endGame(req, res));
+router.get("/games/:gameId/state", authenticateToken, (req, res) => gameController.getGameState(req, res));
+router.get("/games/:gameId/players", authenticateToken, (req, res) => gameController.getGamePlayers(req, res));
+router.get("/games/:gameId/current-player", authenticateToken, (req, res) => gameController.getCurrentPlayer(req, res));
+router.post("/games/:gameId/draw-card", authenticateToken, (req, res) => gameController.drawCard(req, res));
+router.get("/games/:gameId/scores", authenticateToken, (req, res) => gameController.getCurrentScores(req, res));
+router.post("/games/:gameId/play-card", authenticateToken, (req, res) => gameController.playCard(req, res));
+router.get("/games/:gameId/player/:playerId/hand", authenticateToken, (req, res) => gameController.getPlayerHand(req, res));
 
 // ========== ROTAS DO JOGO UNO ==========
 router.use("/uno", unoGameRoutes);
 
 // ========== ROTAS DE CARD ==========
-router.post("/cards", (req, res) => cardController.create(req, res));
-router.get("/cards/:id", (req, res) => cardController.getById(req, res));
-router.put("/cards/:id", (req, res) => cardController.update(req, res));
-router.delete("/cards/:id", (req, res) => cardController.delete(req, res));
+router.post("/cards", authenticateToken, (req, res) => cardController.create(req, res));
+router.get("/cards/:id", authenticateToken, (req, res) => cardController.getById(req, res));
+router.put("/cards/:id", authenticateToken, (req, res) => cardController.update(req, res));
+router.delete("/cards/:id", authenticateToken, (req, res) => cardController.delete(req, res));
 
 // ========== ROTAS DE SCORE ==========
-router.post("/scores", (req, res) => scoreController.create(req, res));
-router.get("/scores/:id", (req, res) => scoreController.getById(req, res));
-router.put("/scores/:id", (req, res) => scoreController.update(req, res));
-router.delete("/scores/:id", (req, res) => scoreController.delete(req, res));
+router.post("/scores", authenticateToken, (req, res) => scoreController.create(req, res));
+router.get("/scores/:id", authenticateToken, (req, res) => scoreController.getById(req, res));
+router.put("/scores/:id", authenticateToken, (req, res) => scoreController.update(req, res));
+router.delete("/scores/:id", authenticateToken, (req, res) => scoreController.delete(req, res));
 
 export default router;

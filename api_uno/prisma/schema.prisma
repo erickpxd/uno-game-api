@@ -9,21 +9,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Modelo para usuários autenticados
-model User {
-  id        String   @id @default(cuid())
-  username  String   @unique
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  // Relacionamentos
-  players Player[] // Um usuário pode ter múltiplos personagens/jogadores
-  
-  @@map("users")
-}
-
 model Player {
   id        String   @id @default(cuid())
   name      String
@@ -35,11 +20,13 @@ model Player {
   updatedAt DateTime @updatedAt
   
   // Relacionamentos
-  scores       Score[]
-  gameStates   GameState[] // Para rastrear o estado do jogador em cada jogo
-  playedCards  PlayedCard[] // Para histórico de cartas jogadas
-  cards        Card[] // Cartas na mão do jogador
-  apiTracking  ApiTracking[] // Rastreamento de uso da API
+  scores          Score[]
+  gameStates      GameState[] // Para rastrear o estado do jogador em cada jogo
+  playedCards     PlayedCard[] // Para histórico de cartas jogadas
+  cards           Card[] // Cartas na mão do jogador
+  apiTracking     ApiTracking[] // Rastreamento de uso da API
+  currentGames    Game[] @relation("CurrentPlayer") // Jogos onde este é o jogador atual
+  gameMoves       GameMove[] // Movimentos feitos pelo jogador
   
   @@map("players")
 }
@@ -148,7 +135,7 @@ model PlayedCard {
   @@map("played_cards")
 }
 
-// Novo modelo para rastrear movimentos do jogo
+// Modelo para rastrear movimentos do jogo
 model GameMove {
   id          String      @id @default(cuid())
   gameId      String
@@ -221,7 +208,7 @@ enum CardPosition {
 // Modelo para rastreamento de uso da API
 model ApiTracking {
   id             String   @id @default(cuid())
-  endpointAccess String   // O caminho do endpoint (e.g., /api/users)
+  endpointAccess String
   requestMethod  String   // Método HTTP utilizado (GET, POST, etc.)
   statusCode     Int      // O código de status HTTP retornado (e.g., 200, 404)
   responseTime   Int      // Tempo de resposta em milissegundos
@@ -230,10 +217,11 @@ model ApiTracking {
   
   // Relacionamento opcional com Player
   player        Player?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-}
   
   @@map("api_tracking")
-// Novo enum para tipos de movimento
+}
+
+// Enum para tipos de movimento
 enum MoveType {
   DEAL_CARDS     // Distribuir cartas
   PLAY_CARD      // Jogar carta

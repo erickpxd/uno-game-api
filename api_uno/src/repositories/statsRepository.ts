@@ -1,6 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "../database/client";
 
 export interface RequestBreakdown {
   [endpoint: string]: {
@@ -27,7 +26,7 @@ export interface PopularEndpointStats {
 
 export class StatsRepository {
   async getTotalRequests(): Promise<{ total_requests: number; breakdown: RequestBreakdown }> {
-    const allRequests = await (prisma as any).apiTracking.findMany({
+    const allRequests = await prisma.apiTracking.findMany({
       select: {
         endpointAccess: true,
         requestMethod: true,
@@ -55,7 +54,7 @@ export class StatsRepository {
   }
 
   async getResponseTimes(): Promise<ResponseTimeStats> {
-    const allRequests = await (prisma as any).apiTracking.findMany({
+    const allRequests = await prisma.apiTracking.findMany({
       select: {
         endpointAccess: true,
         responseTime: true,
@@ -103,7 +102,7 @@ export class StatsRepository {
   }
 
   async getStatusCodeStats(): Promise<StatusCodeStats> {
-    const allRequests = await (prisma as any).apiTracking.findMany({
+    const allRequests = await prisma.apiTracking.findMany({
       select: {
         statusCode: true,
       },
@@ -119,7 +118,7 @@ export class StatsRepository {
   }
 
   async getPopularEndpoints(): Promise<PopularEndpointStats> {
-    const allRequests = await (prisma as any).apiTracking.findMany({
+    const allRequests = await prisma.apiTracking.findMany({
       select: {
         endpointAccess: true,
       },
@@ -152,7 +151,7 @@ export class StatsRepository {
     avg_response_time: number;
     status_codes: StatusCodeStats;
   }> {
-    const requests = await (prisma as any).apiTracking.findMany({
+    const requests = await prisma.apiTracking.findMany({
       where: {
         endpointAccess: endpoint,
       },

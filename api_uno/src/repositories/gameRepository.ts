@@ -480,6 +480,45 @@ export class GameRepository {
     return cards;
   }
 
+  async checkGameEnd(gameId: string) {
+    // Get all cards in players' hands for this game
+    const cardsInHands = await prisma.card.findMany({
+      where: {
+        gameId,
+        position: "HAND",
+        playerId: { not: null },
+      },
+    });
+
+    // Group cards by player to check if any player has no cards
+    const playerCardCounts = new Map<string, number>();
+    
+    // Get all players in the game
+    const players = await prisma.score.findMany({
+      where: { gameId },
+      select: { playerId: true },
+    });
+
+    // Initialize all players with 0 cards
+    players.forEach(player => {
+      playerCardCounts.set(player.playerId, 0);
+    });
+
+    // Count cards for each player
+    cardsInHands.forEach(card => {
+      if (card.playerId) {
+        const currentCount = playerCardCounts.get(card.playerId) || 0;
+        playerCardCounts.set(card.playerId, currentCount + 1);
+      }
+    });
+
+    // Check if any player has 0 cards (game ended)
+    const gameEnded = Array.from(playerCardCounts.values()).some(count => count === 0);
+
+    return { gameEnded };
+  }
+
+
   // Métodos auxiliares
   private async dealInitialCards(gameId: string) {
     const players = await prisma.score.findMany({

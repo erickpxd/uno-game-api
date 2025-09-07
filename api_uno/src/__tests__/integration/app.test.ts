@@ -21,6 +21,7 @@ describe('App', () => {
         },
         docs: {
           health: "/health",
+          swagger: "/api-docs",
         },
       });
     });

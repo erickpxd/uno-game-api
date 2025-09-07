@@ -13,7 +13,7 @@ export class CacheKeyGenerator {
     let keyString = `${method}:${path}:${query}:${body}`;
 
     // Solution
-    const userToken = req.header("Authorization")
+    const userToken = req.get ? req.get("Authorization") : req.headers?.authorization;
 
     if (userToken) {
         keyString += `:${userToken.replace("Bearer ", "")}`

@@ -10,7 +10,7 @@ export class CardController {
     this.cardService = new CardService();
   }
 
-  async create(req: Request, res: Response): Promise<void> {
+  create = async (req: Request, res: Response): Promise<void> => {
     try {
       const validation = validateCard(req.body);
 
@@ -44,9 +44,9 @@ export class CardController {
           ])
         );
     }
-  }
+  };
 
-  async getById(req: Request, res: Response): Promise<void> {
+  getById = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const card = await this.cardService.getCardById(`${id}`);
@@ -68,9 +68,9 @@ export class CardController {
           ])
         );
     }
-  }
+  };
 
-  async update(req: Request, res: Response): Promise<void> {
+  update = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const validation = validateCard(req.body);
@@ -101,9 +101,9 @@ export class CardController {
           ])
         );
     }
-  }
+  };
 
-  async delete(req: Request, res: Response): Promise<void> {
+  delete = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       await this.cardService.deleteCard(`${id}`);
@@ -123,5 +123,5 @@ export class CardController {
           ])
         );
     }
-  }
+  };
 }

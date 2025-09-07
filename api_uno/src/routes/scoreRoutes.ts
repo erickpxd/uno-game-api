@@ -1,12 +1,29 @@
 import { Router } from "express";
 import { ScoreController } from "../controllers";
+import { authenticateToken } from "../middleware/authMiddleware";
 
 const router = Router();
 const scoreController = new ScoreController();
 
-router.post("/", (req, res) => scoreController.create(req, res));
-router.get("/:id", (req, res) => scoreController.getById(req, res));
-router.put("/:id", (req, res) => scoreController.update(req, res));
-router.delete("/:id", (req, res) => scoreController.delete(req, res));
+router.post(
+  "/",
+  authenticateToken,
+  scoreController.create.bind(scoreController)
+);
+router.get(
+  "/:id",
+  authenticateToken,
+  scoreController.getById.bind(scoreController)
+);
+router.put(
+  "/:id",
+  authenticateToken,
+  scoreController.update.bind(scoreController)
+);
+router.delete(
+  "/:id",
+  authenticateToken,
+  scoreController.delete.bind(scoreController)
+);
 
 export default router;

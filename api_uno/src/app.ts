@@ -13,9 +13,10 @@ import { formatResponse } from "./utils/response";
 
 import YAML from "yamljs";
 import swaggerUi from "swagger-ui-express";
+import path from "path";
 
 // Carrega o arquivo YAML
-const swaggerDocument = YAML.load("./swagger.yaml");
+const swaggerDocument = YAML.load(path.join(__dirname, "swagger.yaml"));
 
 const app = express();
 
@@ -66,6 +67,7 @@ app.get("/", (req, res) => {
     },
     docs: {
       health: "/health",
+      swagger: "/api-docs",
     },
   });
 });

@@ -292,7 +292,7 @@ export class GameController {
     }
   };
 
-  async create(req: Request, res: Response): Promise<void> {
+  create = async (req: Request, res: Response): Promise<void> => {
     try {
       const validation = validateGame(req.body);
 
@@ -318,9 +318,9 @@ export class GameController {
           ])
         );
     }
-  }
+  };
 
-  async getById(req: Request, res: Response): Promise<void> {
+  getById = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const game = await this.gameService.getGameById(`${id}`);
@@ -342,9 +342,9 @@ export class GameController {
           ])
         );
     }
-  }
+  };
 
-  async update(req: Request, res: Response): Promise<void> {
+  update = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const validation = validateGame(req.body);
@@ -375,9 +375,9 @@ export class GameController {
           ])
         );
     }
-  }
+  };
 
-  async delete(req: Request, res: Response): Promise<void> {
+  delete = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       await this.gameService.deleteGame(`${id}`);
@@ -397,5 +397,5 @@ export class GameController {
           ])
         );
     }
-  }
+  };
 }

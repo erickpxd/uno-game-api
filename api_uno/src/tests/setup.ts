@@ -79,19 +79,19 @@ jest.mock('../database/client', () => ({
   disconnectDatabase: jest.fn(),
 }));
 
-// Mock das funções de autenticação
-jest.mock('../utils/auth', () => ({
-  AuthUtils: {
-    hashPassword: jest.fn(),
-    comparePassword: jest.fn(),
-    generateToken: jest.fn(),
-    verifyToken: jest.fn(),
-  },
-  TokenBlacklist: {
-    addToken: jest.fn(),
-    isTokenBlacklisted: jest.fn(),
-  },
-}));
+// Mock das funções de autenticação - removido para permitir testes unitários
+// jest.mock('../utils/auth', () => ({
+//   AuthUtils: {
+//     hashPassword: jest.fn(),
+//     comparePassword: jest.fn(),
+//     generateToken: jest.fn(),
+//     verifyToken: jest.fn(),
+//   },
+//   TokenBlacklist: {
+//     addToken: jest.fn(),
+//     isTokenBlacklisted: jest.fn(),
+//   },
+// }));
 
 beforeEach(() => {
   jest.clearAllMocks();

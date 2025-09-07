@@ -1,7 +1,6 @@
-import express from "express";
+import express, { Express } from "express";
 import cors from "cors";
 import helmet from "helmet";
-import morgan from "morgan";
 import routes from "./routes";
 import {
   errorHandler,
@@ -11,13 +10,28 @@ import {
   trackingMiddleware,
 } from "./middleware";
 import { formatResponse } from "./utils/response";
+import { setupGlobalErrorHandling } from "./utils/logger";
+
+import YAML from "yamljs";
+import swaggerUi from "swagger-ui-express";
+import path from "path";
+
+// Carrega o arquivo YAML
+const swaggerDocument = YAML.load(path.join(__dirname, "swagger.yaml"));
 
 const app = express();
+
+// Configurar tratamento global de erros
+setupGlobalErrorHandling();
+const setupSwagger = (app: Express): void => {
+  // Rota para servir a UI do Swagger
+  app.use("/api-docs", swaggerUi.serve);
+  app.get("/api-docs", swaggerUi.setup(swaggerDocument));
+};
 
 // Middleware de segurança e logs
 app.use(helmet());
 app.use(cors());
-app.use(morgan("combined"));
 app.use(requestLogger);
 
 // Middleware de rastreamento (deve vir antes das rotas)
@@ -26,6 +40,9 @@ app.use(trackingMiddleware());
 // Middleware de parsing
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
+
+// Configuração do Swagger
+setupSwagger(app);
 
 // Validação de Content-Type
 app.use(validateContentType);
@@ -56,6 +73,7 @@ app.get("/", (req, res) => {
     },
     docs: {
       health: "/health",
+      swagger: "/api-docs",
     },
   });
 });

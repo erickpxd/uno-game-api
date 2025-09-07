@@ -10,7 +10,7 @@ export class CardController {
     this.cardService = new CardService();
   }
 
-  async create(req: Request, res: Response): Promise<void> {
+  create = async (req: Request, res: Response): Promise<void> => {
     try {
       const validation = validateCard(req.body);
 
@@ -44,9 +44,9 @@ export class CardController {
           ])
         );
     }
-  }
+  };
 
-  async getById(req: Request, res: Response): Promise<void> {
+  getById = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const card = await this.cardService.getCardById(`${id}`);
@@ -58,7 +58,7 @@ export class CardController {
         return;
       }
 
-      res.json(formatResponse(true, card, "Carta encontrada"));
+      res.status(200).json(formatResponse(true, card, "Carta encontrada"));
     } catch (error: any) {
       res
         .status(500)
@@ -68,9 +68,9 @@ export class CardController {
           ])
         );
     }
-  }
+  };
 
-  async update(req: Request, res: Response): Promise<void> {
+  update = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const validation = validateCard(req.body);
@@ -85,7 +85,7 @@ export class CardController {
       }
 
       const card = await this.cardService.updateCard(`${id}`, req.body);
-      res.json(formatResponse(true, card, "Carta atualizada com sucesso"));
+      res.status(200).json(formatResponse(true, card, "Carta atualizada com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -101,13 +101,13 @@ export class CardController {
           ])
         );
     }
-  }
+  };
 
-  async delete(req: Request, res: Response): Promise<void> {
+  delete = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       await this.cardService.deleteCard(`${id}`);
-      res.json(formatResponse(true, null, "Carta excluída com sucesso"));
+      res.status(200).json(formatResponse(true, null, "Carta excluída com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -123,5 +123,5 @@ export class CardController {
           ])
         );
     }
-  }
+  };
 }

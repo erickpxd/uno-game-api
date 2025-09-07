@@ -10,7 +10,7 @@ export class ScoreController {
     this.scoreService = new ScoreService();
   }
 
-  async create(req: Request, res: Response): Promise<void> {
+  create = async (req: Request, res: Response): Promise<void> => {
     try {
       const validation = validateScore(req.body);
 
@@ -42,9 +42,9 @@ export class ScoreController {
           ])
         );
     }
-  }
+  };
 
-  async getById(req: Request, res: Response): Promise<void> {
+  getById = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const score = await this.scoreService.getScoreById(`${id}`);
@@ -56,7 +56,7 @@ export class ScoreController {
         return;
       }
 
-      res.json(formatResponse(true, score, "Pontuação encontrada"));
+      res.status(200).json(formatResponse(true, score, "Pontuação encontrada"));
     } catch (error: any) {
       res
         .status(500)
@@ -66,9 +66,9 @@ export class ScoreController {
           ])
         );
     }
-  }
+  };
 
-  async update(req: Request, res: Response): Promise<void> {
+  update = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const validation = validateScore(req.body);
@@ -83,7 +83,7 @@ export class ScoreController {
       }
 
       const score = await this.scoreService.updateScore(`${id}`, req.body);
-      res.json(formatResponse(true, score, "Pontuação atualizada com sucesso"));
+      res.status(200).json(formatResponse(true, score, "Pontuação atualizada com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -99,13 +99,13 @@ export class ScoreController {
           ])
         );
     }
-  }
+  };
 
-  async delete(req: Request, res: Response): Promise<void> {
+  delete = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       await this.scoreService.deleteScore(`${id}`);
-      res.json(formatResponse(true, null, "Pontuação excluída com sucesso"));
+      res.status(200).json(formatResponse(true, null, "Pontuação excluída com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -121,5 +121,5 @@ export class ScoreController {
           ])
         );
     }
-  }
+  };
 }

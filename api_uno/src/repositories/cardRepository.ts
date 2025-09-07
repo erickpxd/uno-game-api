@@ -6,8 +6,8 @@ export class CardRepository {
   async create(cardData: Omit<Card, "id" | "createdAt">): Promise<Card> {
     return await prisma.card.create({
       data: {
-        color: cardData.color as CardColor,
-        value: cardData.value as CardValue,
+        color: (cardData.color as string).toUpperCase() as CardColor,
+        value: (cardData.value as string).toUpperCase() as CardValue,
         gameId: cardData.gameId,
       },
     });
@@ -29,8 +29,8 @@ export class CardRepository {
     return await prisma.card.update({
       where: { id },
       data: {
-        color: cardData.color as CardColor,
-        value: cardData.value as CardValue,
+        color: (cardData.color as string).toUpperCase() as CardColor,
+        value: (cardData.value as string).toUpperCase() as CardValue,
         gameId: cardData.gameId,
       },
     });

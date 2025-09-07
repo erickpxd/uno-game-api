@@ -292,7 +292,7 @@ export class GameController {
     }
   };
 
-  async create(req: Request, res: Response): Promise<void> {
+  create = async (req: Request, res: Response): Promise<void> => {
     try {
       const validation = validateGame(req.body);
 
@@ -318,9 +318,9 @@ export class GameController {
           ])
         );
     }
-  }
+  };
 
-  async getById(req: Request, res: Response): Promise<void> {
+  getById = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const game = await this.gameService.getGameById(`${id}`);
@@ -332,7 +332,7 @@ export class GameController {
         return;
       }
 
-      res.json(formatResponse(true, game, "Jogo encontrado"));
+      res.status(200).json(formatResponse(true, game, "Jogo encontrado"));
     } catch (error: any) {
       res
         .status(500)
@@ -342,9 +342,9 @@ export class GameController {
           ])
         );
     }
-  }
+  };
 
-  async update(req: Request, res: Response): Promise<void> {
+  update = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const validation = validateGame(req.body);
@@ -359,7 +359,7 @@ export class GameController {
       }
 
       const game = await this.gameService.updateGame(`${id}`, req.body);
-      res.json(formatResponse(true, game, "Jogo atualizado com sucesso"));
+      res.status(200).json(formatResponse(true, game, "Jogo atualizado com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -375,13 +375,13 @@ export class GameController {
           ])
         );
     }
-  }
+  };
 
-  async delete(req: Request, res: Response): Promise<void> {
+  delete = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       await this.gameService.deleteGame(`${id}`);
-      res.json(formatResponse(true, null, "Jogo excluído com sucesso"));
+      res.status(200).json(formatResponse(true, null, "Jogo excluído com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -397,5 +397,5 @@ export class GameController {
           ])
         );
     }
-  }
+  };
 }

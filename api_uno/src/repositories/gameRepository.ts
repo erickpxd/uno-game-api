@@ -7,7 +7,7 @@ export class GameRepository {
     return await prisma.game.create({
       data: {
         title: gameData.title,
-        status: gameData.status as GameStatus,
+        status: (gameData.status as string).toUpperCase() as GameStatus,
         maxPlayers: gameData.maxPlayers,
       },
     });
@@ -35,7 +35,7 @@ export class GameRepository {
       where: { id },
       data: {
         title: gameData.title,
-        status: gameData.status as GameStatus,
+        status: (gameData.status as string).toUpperCase() as GameStatus,
         maxPlayers: gameData.maxPlayers,
       },
     });

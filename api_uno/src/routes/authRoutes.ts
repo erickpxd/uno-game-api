@@ -1,9 +1,8 @@
 import { Router } from "express";
 import { AuthController } from "../controllers";
-import {
-  authenticateToken,
-  extractTokenFromBody,
-} from "../middleware/authMiddleware";
+import { authenticateToken } from '../middleware/authMiddleware';
+import { MemoizationMiddleware } from "../middleware/memoization";
+import { UNOCacheConfig } from "../middleware/uno-cache-config";
 
 const router = Router();
 const authController = new AuthController();
@@ -23,5 +22,7 @@ router.get(
   authenticateToken,
   authController.getProfile.bind(authController)
 );
+const defaultCache = new MemoizationMiddleware(UNOCacheConfig.getDefaultConfig());
+router.get('/profile', defaultCache.middleware, authenticateToken, (req, res) => authController.getProfile(req, res));
 
 export default router;

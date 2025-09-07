@@ -1,4 +1,4 @@
-import express from "express";
+import express, { Express } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -11,7 +11,19 @@ import {
 } from "./middleware";
 import { formatResponse } from "./utils/response";
 
+import YAML from "yamljs";
+import swaggerUi from "swagger-ui-express";
+
+// Carrega o arquivo YAML
+const swaggerDocument = YAML.load("./swagger.yaml");
+
 const app = express();
+
+const setupSwagger = (app: Express): void => {
+  // Rota para servir a UI do Swagger
+  app.use("/api-docs", swaggerUi.serve);
+  app.get("/api-docs", swaggerUi.setup(swaggerDocument));
+};
 
 // Middleware de segurança e logs
 app.use(helmet());
@@ -22,6 +34,9 @@ app.use(requestLogger);
 // Middleware de parsing
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
+
+// Configuração do Swagger
+setupSwagger(app);
 
 // Validação de Content-Type
 app.use(validateContentType);

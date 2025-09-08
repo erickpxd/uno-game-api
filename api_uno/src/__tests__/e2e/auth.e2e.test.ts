@@ -9,7 +9,7 @@
  * 5. Validação de tokens inválidos
  */
 
-import { ApiClient, E2EUtils, setupE2EEnvironment } from './setup';
+import { ApiClient, E2EUtils, setupE2EEnvironment } from './test-setup';
 
 describe('E2E - Fluxo de Autenticação', () => {
   let apiClient: ApiClient;
@@ -33,7 +33,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.post('/api/auth/register', userData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(201);
@@ -50,7 +50,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.post('/api/auth/register', invalidUserData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(400);
@@ -63,7 +63,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act - Tentar registrar o mesmo usuário novamente
       const response = await apiClient.post('/api/auth/register', testUser);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(409);
@@ -86,7 +86,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.post('/api/auth/login', loginData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -104,7 +104,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.post('/api/auth/login', invalidLoginData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(401);
@@ -120,7 +120,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.post('/api/auth/login', nonExistentLoginData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(401);
@@ -140,14 +140,14 @@ describe('E2E - Fluxo de Autenticação', () => {
         password: testUser.password
       });
       const loginData = await loginResponse.json();
-      authToken = loginData.access_token;
+      authToken = (loginData as any).access_token;
       apiClient.setAuthToken(authToken);
     });
 
     test('deve acessar recurso protegido com token válido', async () => {
       // Act
       const response = await apiClient.get('/api/players');
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -160,7 +160,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.get('/api/players');
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(401);
@@ -173,7 +173,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.get('/api/players');
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(403);
@@ -186,7 +186,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         expect(responseData.username).toBe(testUser.username);
         expect(responseData.email).toBe(testUser.email);
         expect(responseData.password).toBeUndefined(); // Senha não deve ser retornada
@@ -209,7 +209,7 @@ describe('E2E - Fluxo de Autenticação', () => {
         password: testUser.password
       });
       const loginData = await loginResponse.json();
-      authToken = loginData.access_token;
+      authToken = (loginData as any).access_token;
       apiClient.setAuthToken(authToken);
     });
 
@@ -219,7 +219,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         expect(responseData.message).toContain('logged out successfully');
       } else {
         // Se endpoint não existe, teste passa
@@ -254,7 +254,7 @@ describe('E2E - Fluxo de Autenticação', () => {
       expect(loginResponse.status).toBe(200);
       
       const loginData = await loginResponse.json();
-      const token = loginData.access_token;
+      const token = (loginData as any).access_token;
       expect(token).toBeDefined();
       
       apiClient.setAuthToken(token);
@@ -276,7 +276,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.get('/api/players');
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(403);
@@ -289,7 +289,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.get('/api/players');
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(403);
@@ -305,7 +305,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.post('/api/auth/register', incompleteUser);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(400);
@@ -321,7 +321,7 @@ describe('E2E - Fluxo de Autenticação', () => {
 
       // Act
       const response = await apiClient.post('/api/auth/login', incompleteLogin);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(400);

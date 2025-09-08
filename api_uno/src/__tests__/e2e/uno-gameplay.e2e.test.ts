@@ -10,7 +10,7 @@
  * 6. Finalização do jogo
  */
 
-import { ApiClient, E2EUtils, setupE2EEnvironment } from './setup';
+import { ApiClient, E2EUtils, setupE2EEnvironment } from './test-setup';
 
 describe('E2E - Fluxo Completo de Partida UNO', () => {
   let apiClient: ApiClient;
@@ -32,7 +32,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
       password: testUser.password
     });
     const loginData = await loginResponse.json();
-    authToken = loginData.access_token;
+    authToken = (loginData as any).access_token;
     apiClient.setAuthToken(authToken);
 
     // Criar jogo para testes
@@ -55,7 +55,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
 
       // Act
       const response = await apiClient.post(`/api/uno/${gameId}/deal-cards`, dealCardsData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -82,7 +82,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
 
       // Act
       const response = await apiClient.post(`/api/uno/${gameId}/deal-cards`, dealCardsData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -134,7 +134,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
     test('deve obter status atual do jogo', async () => {
       // Act
       const response = await apiClient.get(`/api/uno/${gameId}/status`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -156,7 +156,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
     test('deve obter status com histórico de turnos', async () => {
       // Act
       const response = await apiClient.get(`/api/uno/${gameId}/status`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -194,7 +194,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
       expect([200, 400]).toContain(response.status);
 
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const result = E2EUtils.extractApiData(responseData);
@@ -216,7 +216,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
       expect([200, 400]).toContain(response.status);
 
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const result = E2EUtils.extractApiData(responseData);
@@ -233,7 +233,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
 
       // Act
       const response = await apiClient.put(`/api/uno/${gameId}/player-action`, invalidActionData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(400);
@@ -250,7 +250,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
 
       // Act
       const response = await apiClient.put(`/api/uno/${gameId}/player-action`, incompleteActionData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(400);
@@ -282,7 +282,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
       expect([200, 400, 500]).toContain(response.status);
 
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const result = E2EUtils.extractApiData(responseData);
@@ -305,7 +305,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
       expect([200, 400, 500]).toContain(response.status);
 
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
       }
     });
@@ -337,7 +337,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
     test('deve verificar fim do jogo', async () => {
       // Act
       const response = await apiClient.get(`/api/uno/${gameId}/check-end`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -357,7 +357,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
     test('deve obter pontuações atuais', async () => {
       // Act
       const response = await apiClient.get(`/api/uno/${gameId}/scores`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -375,7 +375,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
       // Assert
       // Endpoint pode não estar implementado ou ter formato diferente
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const result = E2EUtils.extractApiData(responseData);
@@ -454,7 +454,7 @@ describe('E2E - Fluxo Completo de Partida UNO', () => {
         players: ['Player1'],
         cardsPerPlayer: 7
       });
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(401);

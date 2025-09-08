@@ -10,7 +10,7 @@
  * 6. Sistema de pontuação
  */
 
-import { ApiClient, E2EUtils, setupE2EEnvironment } from './setup';
+import { ApiClient, E2EUtils, setupE2EEnvironment } from './test-setup';
 
 describe('E2E - Regras Específicas do UNO', () => {
   let apiClient: ApiClient;
@@ -32,7 +32,7 @@ describe('E2E - Regras Específicas do UNO', () => {
       password: testUser.password
     });
     const loginData = await loginResponse.json();
-    authToken = loginData.access_token;
+    authToken = (loginData as any).access_token;
     apiClient.setAuthToken(authToken);
 
     // Criar jogo para testes
@@ -74,7 +74,7 @@ describe('E2E - Regras Específicas do UNO', () => {
         expect([200, 400]).toContain(response.status);
 
         if (response.status === 200) {
-          const responseData = await response.json();
+          const responseData = await response.json() as any;
           E2EUtils.validateApiResponse(responseData, true);
         }
       } else {
@@ -104,7 +104,7 @@ describe('E2E - Regras Específicas do UNO', () => {
         expect([200, 400]).toContain(response.status);
 
         if (response.status === 200) {
-          const responseData = await response.json();
+          const responseData = await response.json() as any;
           E2EUtils.validateApiResponse(responseData, true);
         }
       } else {
@@ -128,7 +128,7 @@ describe('E2E - Regras Específicas do UNO', () => {
       expect([400, 500]).toContain(response.status);
 
       if (response.status === 400) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, false);
       }
     });
@@ -239,7 +239,7 @@ describe('E2E - Regras Específicas do UNO', () => {
       expect([200, 400]).toContain(response.status);
 
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         // Verificar se turno foi finalizado
@@ -263,7 +263,7 @@ describe('E2E - Regras Específicas do UNO', () => {
       expect([200, 400]).toContain(response.status);
 
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         // Verificar se efeito foi aplicado
@@ -343,7 +343,7 @@ describe('E2E - Regras Específicas do UNO', () => {
       expect([200, 400, 500]).toContain(response.status);
 
       if (response.status === 400) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         // Verificar se erro é sobre número de cartas
         expect(responseData.errors?.[0] || responseData.message || '').toMatch(/card|UNO/i);
       }
@@ -364,7 +364,7 @@ describe('E2E - Regras Específicas do UNO', () => {
       expect([400, 500]).toContain(response.status);
 
       if (response.status === 400) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         expect(responseData.errors?.[0] || responseData.message || '').toMatch(/1 card|UNO/i);
       }
     });
@@ -384,7 +384,7 @@ describe('E2E - Regras Específicas do UNO', () => {
       expect([200, 400, 500]).toContain(response.status);
 
       if (response.status === 400) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         // Verificar se erro é sobre condições do desafio
         expect(responseData.errors?.[0] || responseData.message || '').toBeDefined();
       }
@@ -395,7 +395,7 @@ describe('E2E - Regras Específicas do UNO', () => {
     test('deve calcular pontuações durante o jogo', async () => {
       // Act
       const response = await apiClient.get(`/api/uno/${gameId}/scores`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -419,7 +419,7 @@ describe('E2E - Regras Específicas do UNO', () => {
     test('deve detectar fim de jogo corretamente', async () => {
       // Act
       const response = await apiClient.get(`/api/uno/${gameId}/check-end`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);

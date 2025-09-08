@@ -9,7 +9,7 @@
  * 5. Gerenciamento de jogadores em jogos
  */
 
-import { ApiClient, E2EUtils, setupE2EEnvironment } from './setup';
+import { ApiClient, E2EUtils, setupE2EEnvironment } from './test-setup';
 
 describe('E2E - Gerenciamento de Jogos', () => {
   let apiClient: ApiClient;
@@ -30,7 +30,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
       password: testUser.password
     });
     const loginData = await loginResponse.json();
-    authToken = loginData.access_token;
+    authToken = (loginData as any).access_token;
     apiClient.setAuthToken(authToken);
   });
 
@@ -45,7 +45,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
 
       // Act
       const response = await apiClient.post('/api/games', gameData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(201);
@@ -67,7 +67,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
 
       // Act
       const response = await apiClient.post('/api/games', minimalGameData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(201);
@@ -87,7 +87,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
 
       // Act
       const response = await apiClient.post('/api/games', invalidGameData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(400);
@@ -126,7 +126,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
     test('deve listar jogos existentes', async () => {
       // Act
       const response = await apiClient.get('/api/games');
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -148,7 +148,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
       
       // Act
       const response = await apiClient.get('/api/games');
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -172,7 +172,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
     test('deve obter detalhes de um jogo específico', async () => {
       // Act
       const response = await apiClient.get(`/api/games/${gameId}`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(200);
@@ -191,7 +191,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
 
       // Act
       const response = await apiClient.get(`/api/games/${nonExistentGameId}`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(404);
@@ -217,7 +217,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
       expect([200, 201, 404, 501]).toContain(response.status);
 
       if (response.status === 200 || response.status === 201) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
       }
     });
@@ -239,7 +239,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
 
       // Act
       const response = await apiClient.post(`/api/uno/${gameId}/join`);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(401);
@@ -269,7 +269,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
 
       // Assert - Pode não estar implementado
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const updatedGame = E2EUtils.extractApiData(responseData);
@@ -385,7 +385,7 @@ describe('E2E - Gerenciamento de Jogos', () => {
 
       // Act
       const response = await apiClient.post('/api/games', gameData);
-      const responseData = await response.json();
+      const responseData = await response.json() as any;
 
       // Assert
       expect(response.status).toBe(401);

@@ -6,6 +6,10 @@ module.exports = {
     '**/__tests__/**/*.ts',
     '**/?(*.)+(spec|test).ts'
   ],
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '/__tests__/e2e/'
+  ],
   transform: {
     '^.+\\.ts$': 'ts-jest',
   },
@@ -15,7 +19,10 @@ module.exports = {
     '!src/**/*.d.ts',
     '!src/server.ts',
     '!src/database/client.ts',
-    '!src/**/index.ts'
+    '!src/**/index.ts',
+    '!src/__tests__/e2e/**/*.ts',
+    '!src/**/*.test.ts',
+    '!src/**/*.spec.ts'
   ],
   coverageDirectory: 'coverage',
   coverageReporters: [

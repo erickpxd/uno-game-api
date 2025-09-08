@@ -8,7 +8,7 @@
  * 4. Analytics de uso da API
  */
 
-import { ApiClient, E2EUtils, setupE2EEnvironment } from './setup';
+import { ApiClient, E2EUtils, setupE2EEnvironment } from './test-setup';
 
 describe('E2E - Estatísticas e Analytics', () => {
   let apiClient: ApiClient;
@@ -29,7 +29,7 @@ describe('E2E - Estatísticas e Analytics', () => {
       password: testUser.password
     });
     const loginData = await loginResponse.json();
-    authToken = loginData.access_token;
+    authToken = (loginData as any).access_token;
     apiClient.setAuthToken(authToken);
   });
 
@@ -49,7 +49,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const stats = E2EUtils.extractApiData(responseData);
@@ -76,7 +76,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         const stats = E2EUtils.extractApiData(responseData);
         
         expect(stats.byEndpoint).toBeDefined();
@@ -104,7 +104,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         const stats = E2EUtils.extractApiData(responseData);
         
         expect(stats.byMethod).toBeDefined();
@@ -125,7 +125,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const stats = E2EUtils.extractApiData(responseData);
@@ -157,7 +157,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         const stats = E2EUtils.extractApiData(responseData);
         
         // Verificar se há dados suficientes para comparação
@@ -184,7 +184,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const stats = E2EUtils.extractApiData(responseData);
@@ -218,7 +218,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         const stats = E2EUtils.extractApiData(responseData);
         
         // Deve haver códigos de erro (4xx)
@@ -251,7 +251,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const stats = E2EUtils.extractApiData(responseData);
@@ -285,7 +285,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
         
         const stats = E2EUtils.extractApiData(responseData);
@@ -311,7 +311,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         const stats = E2EUtils.extractApiData(responseData);
         
         // Deve retornar dados vazios ou indicar que não há dados
@@ -385,7 +385,7 @@ describe('E2E - Estatísticas e Analytics', () => {
       expect(responseTime).toBeLessThan(5000);
 
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
       }
     });
@@ -445,7 +445,7 @@ describe('E2E - Estatísticas e Analytics', () => {
 
       // Assert
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         const stats = E2EUtils.extractApiData(responseData);
         
         // Total deve ser pelo menos o que fizemos
@@ -470,7 +470,7 @@ describe('E2E - Estatísticas e Analytics', () => {
       expect([200, 401, 404, 405]).toContain(response.status);
 
       if (response.status === 200) {
-        const responseData = await response.json();
+        const responseData = await response.json() as any;
         E2EUtils.validateApiResponse(responseData, true);
       }
     });

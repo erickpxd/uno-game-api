@@ -21,10 +21,7 @@ module.exports = {
   // Timeout maior para testes E2E (requisições HTTP podem ser lentas)
   testTimeout: 30000,
   
-  // Setup específico para testes E2E
-  setupFilesAfterEnv: [
-    '<rootDir>/src/__tests__/e2e/setup.ts'
-  ],
+  // Setup específico para testes E2E (removido para evitar execução como teste)
   
   // Configurações de ambiente para E2E
   testEnvironment: 'node',
@@ -54,7 +51,7 @@ module.exports = {
   moduleFileExtensions: ['ts', 'js', 'json'],
   
   // Resolver módulos
-  moduleNameMapping: {
+  moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1'
   },
   
@@ -71,8 +68,7 @@ module.exports = {
     }]
   ],
   
-  // Configuração de retry para testes E2E (podem falhar por problemas de rede)
-  testRetries: 2,
+  // Configuração de retry removida (não suportada nesta versão do Jest)
   
   // Limpar mocks entre testes
   clearMocks: true,

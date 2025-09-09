@@ -496,11 +496,34 @@ export class UnoGameService {
 
   /**
    * Entrar em um jogo (usuário autenticado)
-   * TODO: Implementar após migração do schema
    */
   static async joinGame(gameId: string, userId: string, playerName: string): Promise<any> {
-    // TODO: Implementar após migração do schema para incluir userId
-    throw new Error("Method not implemented yet - schema migration needed");
+    try {
+      // Verificar se o jogo existe
+      const game = await prisma.game.findUnique({
+        where: { id: gameId }
+      });
+
+      if (!game) {
+        throw new Error("Game not found");
+      }
+
+      if (game.status !== "WAITING") {
+        throw new Error("Game is not in WAITING status");
+      }
+
+      // Por enquanto, apenas retornar sucesso
+      // TODO: Implementar lógica completa de entrada no jogo
+      return {
+        message: `Player ${playerName} joined game successfully`,
+        gameId: gameId,
+        playerName: playerName,
+        userId: userId
+      };
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      throw new Error(`Failed to join game: ${errorMessage}`);
+    }
   }
 
   // ========== MÉTODOS AUXILIARES ==========

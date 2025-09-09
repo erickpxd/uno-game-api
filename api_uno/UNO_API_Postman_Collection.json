@@ -33,7 +33,7 @@
 					"response": []
 				},
 				{
-					"name": "🔑 Registrar Jogador",
+					"name": "🔑 Registrar Jogador 1",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -44,7 +44,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"username\": \"meu_usuario\",\n  \"email\": \"meu_email@teste.com\",\n  \"password\": \"minha_senha123\",\n  \"name\": \"Meu Nome\",\n  \"age\": 25\n}"
+							"raw": "{\n  \"username\": \"player1\",\n  \"email\": \"player1@teste.com\",\n  \"password\": \"senha123\",\n  \"name\": \"Jogador 1\",\n  \"age\": 25\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/auth/register",
@@ -61,7 +61,35 @@
 					"response": []
 				},
 				{
-					"name": "🔑 Login",
+					"name": "🔑 Registrar Jogador 2",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"player2\",\n  \"email\": \"player2@teste.com\",\n  \"password\": \"senha123\",\n  \"name\": \"Jogador 2\",\n  \"age\": 26\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "🔑 Login Jogador 1",
 					"event": [
 						{
 							"listen": "test",
@@ -72,7 +100,8 @@
 									"    const responseData = pm.response.json();",
 									"    if (responseData.access_token) {",
 									"        pm.environment.set('auth_token', responseData.access_token);",
-									"        console.log('✅ Token salvo automaticamente!');",
+									"        pm.environment.set('player1_token', responseData.access_token);",
+									"        console.log('✅ Token Jogador 1 salvo automaticamente!');",
 									"        ",
 									"        // Decodificar o token para extrair o userId",
 									"        const tokenParts = responseData.access_token.split('.');",
@@ -80,7 +109,8 @@
 									"            const payload = JSON.parse(atob(tokenParts[1]));",
 									"            if (payload.userId) {",
 									"                pm.environment.set('player_id', payload.userId);",
-									"                console.log('✅ Player ID salvo automaticamente:', payload.userId);",
+									"                pm.environment.set('player1_id', payload.userId);",
+									"                console.log('✅ Player 1 ID salvo automaticamente:', payload.userId);",
 									"            }",
 									"        }",
 									"    }",
@@ -100,7 +130,63 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"meu_email@teste.com\",\n  \"password\": \"minha_senha123\"\n}"
+							"raw": "{\n  \"email\": \"player1@teste.com\",\n  \"password\": \"senha123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "🔑 Login Jogador 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Pega o token automaticamente e salva nas variáveis",
+									"if (pm.response.code === 200) {",
+									"    const responseData = pm.response.json();",
+									"    if (responseData.access_token) {",
+									"        pm.environment.set('player2_token', responseData.access_token);",
+									"        console.log('✅ Token Jogador 2 salvo automaticamente!');",
+									"        ",
+									"        // Decodificar o token para extrair o userId",
+									"        const tokenParts = responseData.access_token.split('.');",
+									"        if (tokenParts.length === 3) {",
+									"            const payload = JSON.parse(atob(tokenParts[1]));",
+									"            if (payload.userId) {",
+									"                pm.environment.set('player2_id', payload.userId);",
+									"                console.log('✅ Player 2 ID salvo automaticamente:', payload.userId);",
+									"            }",
+									"        }",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"player2@teste.com\",\n  \"password\": \"senha123\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/auth/login",
@@ -694,6 +780,540 @@
 			]
 		},
 		{
+			"name": "🏃‍♂️ Collection Runner - Teste Completo",
+			"item": [
+				{
+					"name": "1️⃣ Setup - Registrar Jogadores",
+					"item": [
+						{
+							"name": "🔑 Registrar Jogador 1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Jogador 1 registrado ou já existe', function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+											"    if (pm.response.code === 201) {",
+											"        console.log('✅ Jogador 1 registrado!');",
+											"    } else {",
+											"        console.log('✅ Jogador 1 já existe!');",
+											"    }",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"player1\",\n  \"email\": \"player1@teste.com\",\n  \"password\": \"senha123\",\n  \"name\": \"Jogador 1\",\n  \"age\": 25\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/register",
+									"host": ["{{base_url}}"],
+									"path": ["api", "auth", "register"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "🔑 Registrar Jogador 2",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Jogador 2 registrado ou já existe', function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+											"    if (pm.response.code === 201) {",
+											"        console.log('✅ Jogador 2 registrado!');",
+											"    } else {",
+											"        console.log('✅ Jogador 2 já existe!');",
+											"    }",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"player2\",\n  \"email\": \"player2@teste.com\",\n  \"password\": \"senha123\",\n  \"name\": \"Jogador 2\",\n  \"age\": 26\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/register",
+									"host": ["{{base_url}}"],
+									"path": ["api", "auth", "register"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "2️⃣ Login - Autenticar Jogadores",
+					"item": [
+						{
+							"name": "🔑 Login Jogador 1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Login Jogador 1 bem-sucedido', function () {",
+											"    pm.response.to.have.status(200);",
+											"    const responseData = pm.response.json();",
+											"    if (responseData.access_token) {",
+											"        pm.environment.set('player1_token', responseData.access_token);",
+											"        const tokenParts = responseData.access_token.split('.');",
+											"        if (tokenParts.length === 3) {",
+											"            const payload = JSON.parse(atob(tokenParts[1]));",
+											"            if (payload.userId) {",
+											"                pm.environment.set('player1_id', payload.userId);",
+											"                console.log('✅ Jogador 1 logado! ID:', payload.userId);",
+											"            }",
+											"        }",
+											"    }",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"player1@teste.com\",\n  \"password\": \"senha123\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": ["{{base_url}}"],
+									"path": ["api", "auth", "login"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "🔑 Login Jogador 2",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Login Jogador 2 bem-sucedido', function () {",
+											"    pm.response.to.have.status(200);",
+											"    const responseData = pm.response.json();",
+											"    if (responseData.access_token) {",
+											"        pm.environment.set('player2_token', responseData.access_token);",
+											"        const tokenParts = responseData.access_token.split('.');",
+											"        if (tokenParts.length === 3) {",
+											"            const payload = JSON.parse(atob(tokenParts[1]));",
+											"            if (payload.userId) {",
+											"                pm.environment.set('player2_id', payload.userId);",
+											"                console.log('✅ Jogador 2 logado! ID:', payload.userId);",
+											"            }",
+											"        }",
+											"    }",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"player2@teste.com\",\n  \"password\": \"senha123\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": ["{{base_url}}"],
+									"path": ["api", "auth", "login"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "3️⃣ Criar e Configurar Jogo",
+					"item": [
+						{
+							"name": "🎯 Criar Jogo",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Jogo criado com sucesso', function () {",
+											"    pm.response.to.have.status(201);",
+											"    const responseData = pm.response.json();",
+											"    if (responseData.data && responseData.data.id) {",
+											"        pm.environment.set('game_id', responseData.data.id);",
+											"        console.log('✅ Jogo criado! ID:', responseData.data.id);",
+											"    }",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{player1_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Partida UNO - Collection Runner\",\n  \"status\": \"WAITING\",\n  \"maxPlayers\": 4\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/games",
+									"host": ["{{base_url}}"],
+									"path": ["api", "games"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "4️⃣ Entrar no Jogo UNO",
+					"item": [
+						{
+							"name": "🚪 Jogador 1 Entra no Jogo",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Jogador 1 entrou no jogo', function () {",
+											"    pm.response.to.have.status(200);",
+											"    console.log('✅ Jogador 1 entrou no jogo UNO!');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{player1_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"playerName\": \"player1\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/uno/{{game_id}}/join",
+									"host": ["{{base_url}}"],
+									"path": ["api", "uno", "{{game_id}}", "join"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "🚪 Jogador 2 Entra no Jogo",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Jogador 2 entrou no jogo', function () {",
+											"    pm.response.to.have.status(200);",
+											"    console.log('✅ Jogador 2 entrou no jogo UNO!');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{player2_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"playerName\": \"player2\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/uno/{{game_id}}/join",
+									"host": ["{{base_url}}"],
+									"path": ["api", "uno", "{{game_id}}", "join"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "5️⃣ Iniciar Partida UNO",
+					"item": [
+						{
+							"name": "🃏 Distribuir Cartas",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Cartas distribuídas com sucesso', function () {",
+											"    pm.response.to.have.status(200);",
+											"    console.log('✅ Cartas distribuídas! Jogo iniciado!');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{player1_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"players\": [\"player1\", \"player2\"],\n  \"cardsPerPlayer\": 7\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/uno/{{game_id}}/deal-cards",
+									"host": ["{{base_url}}"],
+									"path": ["api", "uno", "{{game_id}}", "deal-cards"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "6️⃣ Testar Endpoints do UNO",
+					"item": [
+						{
+							"name": "📇 Comprar Carta (Jogador 1)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Jogador 1 comprou carta', function () {",
+											"    pm.response.to.have.status(200);",
+											"    const responseData = pm.response.json();",
+											"    if (responseData.data && responseData.data.card) {",
+											"        pm.environment.set('card_id', responseData.data.card.id);",
+											"        console.log('✅ Jogador 1 comprou carta:', responseData.data.card.value);",
+											"    }",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{player1_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"player\": \"player1\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/uno/{{game_id}}/draw-card",
+									"host": ["{{base_url}}"],
+									"path": ["api", "uno", "{{game_id}}", "draw-card"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "🔊 Dizer UNO (Jogador 1)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Jogador 1 disse UNO', function () {",
+											"    pm.response.to.have.status(200);",
+											"    console.log('✅ Jogador 1 disse UNO!');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{player1_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"player\": \"player1\",\n  \"action\": \"say_uno\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/uno/{{game_id}}/say-uno",
+									"host": ["{{base_url}}"],
+									"path": ["api", "uno", "{{game_id}}", "say-uno"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "⚔️ Desafiar Jogador (Jogador 2)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Jogador 2 desafiou Jogador 1', function () {",
+											"    pm.response.to.have.status(200);",
+											"    console.log('✅ Jogador 2 desafiou Jogador 1!');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{player2_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"challenger\": \"player2\",\n  \"challengedPlayer\": \"player1\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/uno/{{game_id}}/challenge",
+									"host": ["{{base_url}}"],
+									"path": ["api", "uno", "{{game_id}}", "challenge"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "🏆 Ver Pontuações",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Pontuações obtidas com sucesso', function () {",
+											"    pm.response.to.have.status(200);",
+											"    const responseData = pm.response.json();",
+											"    console.log('✅ Pontuações:', responseData.data.scores);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{player1_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/uno/{{game_id}}/scores",
+									"host": ["{{base_url}}"],
+									"path": ["api", "uno", "{{game_id}}", "scores"]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "🎯 Jogo UNO",
 			"item": [
 				{
@@ -998,7 +1618,18 @@
 			"script": {
 				"type": "text/javascript",
 				"exec": [
-					""
+					"// Collection Runner - Setup inicial",
+					"console.log('🚀 Iniciando Collection Runner do UNO...');",
+					"",
+					"// Limpar variáveis anteriores",
+					"pm.environment.unset('player1_token');",
+					"pm.environment.unset('player1_id');",
+					"pm.environment.unset('player2_token');",
+					"pm.environment.unset('player2_id');",
+					"pm.environment.unset('game_id');",
+					"pm.environment.unset('card_id');",
+					"",
+					"console.log('✅ Variáveis limpas, pronto para começar!');"
 				]
 			}
 		},
@@ -1007,7 +1638,21 @@
 			"script": {
 				"type": "text/javascript",
 				"exec": [
-					""
+					"// Collection Runner - Testes globais",
+					"",
+					"// Verificar se a resposta foi bem-sucedida",
+					"pm.test('Status code is successful', function () {",
+					"    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+					"});",
+					"",
+					"// Log da resposta para debug",
+					"console.log('📋 Request:', pm.request.method, pm.request.url);",
+					"console.log('📊 Response:', pm.response.code, pm.response.status);",
+					"",
+					"// Verificar se não há erros críticos",
+					"if (pm.response.code >= 400) {",
+					"    console.error('❌ Erro na requisição:', pm.response.text());",
+					"}"
 				]
 			}
 		}
@@ -1035,6 +1680,26 @@
 		},
 		{
 			"key": "card_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "player1_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "player1_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "player2_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "player2_id",
 			"value": "",
 			"type": "string"
 		}

@@ -161,10 +161,25 @@ export class UnoGameService {
       // Verificar se é o turno do jogador
       const game = await prisma.game.findUnique({
         where: { id: gameId },
-        include: { topCard: true, gameStates: { where: { playerId: player } } }
+        include: { 
+          topCard: true, 
+          gameStates: {
+            include: { player: true }
+          }
+        }
       });
 
-      if (!game || game.currentPlayerId !== player) {
+      if (!game) {
+        throw new Error("Game not found");
+      }
+
+      // Encontrar o jogador pelo nome
+      const playerInGame = game.gameStates.find(gs => gs.player.name === player);
+      if (!playerInGame) {
+        throw new Error("Player not found in game");
+      }
+
+      if (game.currentPlayerId !== playerInGame.playerId) {
         throw new Error("Not your turn");
       }
 
@@ -212,10 +227,26 @@ export class UnoGameService {
     try {
       // Verificar se é o turno do jogador
       const game = await prisma.game.findUnique({
-        where: { id: gameId }
+        where: { id: gameId },
+        include: { 
+          currentPlayer: true,
+          gameStates: {
+            include: { player: true }
+          }
+        }
       });
 
-      if (!game || game.currentPlayerId !== player) {
+      if (!game) {
+        throw new Error("Game not found");
+      }
+
+      // Encontrar o jogador pelo nome
+      const playerInGame = game.gameStates.find(gs => gs.player.name === player);
+      if (!playerInGame) {
+        throw new Error("Player not found in game");
+      }
+
+      if (game.currentPlayerId !== playerInGame.playerId) {
         throw new Error("Not your turn");
       }
 
@@ -327,10 +358,25 @@ export class UnoGameService {
     try {
       // Verificar se é o turno do jogador
       const game = await prisma.game.findUnique({
-        where: { id: gameId }
+        where: { id: gameId },
+        include: { 
+          gameStates: {
+            include: { player: true }
+          }
+        }
       });
 
-      if (!game || game.currentPlayerId !== player) {
+      if (!game) {
+        throw new Error("Game not found");
+      }
+
+      // Encontrar o jogador pelo nome
+      const playerInGame = game.gameStates.find(gs => gs.player.name === player);
+      if (!playerInGame) {
+        throw new Error("Player not found in game");
+      }
+
+      if (game.currentPlayerId !== playerInGame.playerId) {
         throw new Error("Not your turn");
       }
 

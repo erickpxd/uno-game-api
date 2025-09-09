@@ -1418,7 +1418,7 @@
 				{
 					"name": "🎯 Jogar Carta (UNO)",
 					"request": {
-						"method": "POST",
+						"method": "PUT",
 						"header": [
 							{
 								"key": "Content-Type",
@@ -1431,7 +1431,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player\": \"Jogador 1\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"RED\"\n}"
+							"raw": "{\n  \"player\": \"Jogador 1\",\n  \"cardPlayed\": \"{{card_id}}\",\n  \"chosenColor\": \"RED\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/play-card",
@@ -1563,7 +1563,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player\": \"Jogador 1\",\n  \"action\": \"play_card\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"BLUE\"\n}"
+							"raw": "{\n  \"player\": \"Jogador 1\",\n  \"action\": \"play-card\",\n  \"card\": \"{{card_id}}\",\n  \"chosenColor\": \"BLUE\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/player-action",

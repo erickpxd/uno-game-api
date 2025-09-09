@@ -18,6 +18,9 @@ module.exports = {
     '<rootDir>/src/__tests__/e2e/**/*.e2e.test.ts'
   ],
   
+  // Remover o testPathIgnorePatterns para permitir testes E2E
+  testPathIgnorePatterns: ['/node_modules/'],
+  
   // Timeout maior para testes E2E (requisições HTTP podem ser lentas)
   testTimeout: 30000,
   

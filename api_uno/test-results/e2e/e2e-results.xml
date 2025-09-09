@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="E2E Tests" tests="93" failures="0" errors="0" time="55.455">
+  <testsuite name="E2E - Estatísticas e Analytics" errors="0" failures="0" skipped="0" timestamp="2025-09-09T19:17:18" time="20.281" tests="16">
+    <testcase classname="E2E - Estatísticas e Analytics 1. Rastreamento de Requisições deve rastrear requisições automaticamente" name="E2E - Estatísticas e Analytics 1. Rastreamento de Requisições deve rastrear requisições automaticamente" time="1.404">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 1. Rastreamento de Requisições deve fornecer breakdown por endpoint" name="E2E - Estatísticas e Analytics 1. Rastreamento de Requisições deve fornecer breakdown por endpoint" time="1.736">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 1. Rastreamento de Requisições deve fornecer breakdown por método HTTP" name="E2E - Estatísticas e Analytics 1. Rastreamento de Requisições deve fornecer breakdown por método HTTP" time="0.792">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 2. Métricas de Performance deve medir tempos de resposta" name="E2E - Estatísticas e Analytics 2. Métricas de Performance deve medir tempos de resposta" time="0.892">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 2. Métricas de Performance deve identificar endpoints mais lentos" name="E2E - Estatísticas e Analytics 2. Métricas de Performance deve identificar endpoints mais lentos" time="0.902">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 3. Códigos de Status deve rastrear códigos de status HTTP" name="E2E - Estatísticas e Analytics 3. Códigos de Status deve rastrear códigos de status HTTP" time="0.653">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 3. Códigos de Status deve identificar endpoints com mais erros" name="E2E - Estatísticas e Analytics 3. Códigos de Status deve identificar endpoints com mais erros" time="0.692">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 4. Endpoints Populares deve identificar endpoints mais acessados" name="E2E - Estatísticas e Analytics 4. Endpoints Populares deve identificar endpoints mais acessados" time="1.31">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 5. Análise Detalhada por Endpoint deve fornecer estatísticas detalhadas de endpoint específico" name="E2E - Estatísticas e Analytics 5. Análise Detalhada por Endpoint deve fornecer estatísticas detalhadas de endpoint específico" time="0.728">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 5. Análise Detalhada por Endpoint deve lidar com endpoint inexistente na análise" name="E2E - Estatísticas e Analytics 5. Análise Detalhada por Endpoint deve lidar com endpoint inexistente na análise" time="0.413">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 6. Integração com Sistema de Jogo deve rastrear estatísticas durante fluxo completo de jogo" name="E2E - Estatísticas e Analytics 6. Integração com Sistema de Jogo deve rastrear estatísticas durante fluxo completo de jogo" time="0.715">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 7. Performance das Estatísticas deve responder rapidamente às consultas de estatísticas" name="E2E - Estatísticas e Analytics 7. Performance das Estatísticas deve responder rapidamente às consultas de estatísticas" time="2.037">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 7. Performance das Estatísticas deve lidar com volume alto de requisições" name="E2E - Estatísticas e Analytics 7. Performance das Estatísticas deve lidar com volume alto de requisições" time="1.073">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 8. Casos Extremos e Validações deve lidar com parâmetros inválidos na análise de endpoint" name="E2E - Estatísticas e Analytics 8. Casos Extremos e Validações deve lidar com parâmetros inválidos na análise de endpoint" time="0.455">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 8. Casos Extremos e Validações deve manter precisão das estatísticas" name="E2E - Estatísticas e Analytics 8. Casos Extremos e Validações deve manter precisão das estatísticas" time="0.709">
+    </testcase>
+    <testcase classname="E2E - Estatísticas e Analytics 8. Casos Extremos e Validações deve funcionar sem autenticação para estatísticas públicas" name="E2E - Estatísticas e Analytics 8. Casos Extremos e Validações deve funcionar sem autenticação para estatísticas públicas" time="0.645">
+    </testcase>
+  </testsuite>
+  <testsuite name="E2E - Regras Específicas do UNO" errors="0" failures="0" skipped="0" timestamp="2025-09-09T19:17:38" time="11.578" tests="21">
+    <testcase classname="E2E - Regras Específicas do UNO 1. Validação de Jogadas deve aceitar carta da mesma cor" name="E2E - Regras Específicas do UNO 1. Validação de Jogadas deve aceitar carta da mesma cor" time="0.434">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 1. Validação de Jogadas deve aceitar carta do mesmo valor" name="E2E - Regras Específicas do UNO 1. Validação de Jogadas deve aceitar carta do mesmo valor" time="0.432">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 1. Validação de Jogadas deve rejeitar carta inválida (cor e valor diferentes)" name="E2E - Regras Específicas do UNO 1. Validação de Jogadas deve rejeitar carta inválida (cor e valor diferentes)" time="0.454">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 1. Validação de Jogadas deve sempre aceitar carta coringa" name="E2E - Regras Específicas do UNO 1. Validação de Jogadas deve sempre aceitar carta coringa" time="0.479">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 2. Cartas Especiais deve processar carta Skip corretamente" name="E2E - Regras Específicas do UNO 2. Cartas Especiais deve processar carta Skip corretamente" time="0.505">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 2. Cartas Especiais deve processar carta Reverse corretamente" name="E2E - Regras Específicas do UNO 2. Cartas Especiais deve processar carta Reverse corretamente" time="0.429">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 2. Cartas Especiais deve processar carta Draw Two corretamente" name="E2E - Regras Específicas do UNO 2. Cartas Especiais deve processar carta Draw Two corretamente" time="0.431">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 3. Cartas Coringas deve processar carta Wild corretamente" name="E2E - Regras Específicas do UNO 3. Cartas Coringas deve processar carta Wild corretamente" time="0.434">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 3. Cartas Coringas deve processar carta Wild Draw Four corretamente" name="E2E - Regras Específicas do UNO 3. Cartas Coringas deve processar carta Wild Draw Four corretamente" time="0.468">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 4. Sistema de Turnos deve alternar turnos corretamente" name="E2E - Regras Específicas do UNO 4. Sistema de Turnos deve alternar turnos corretamente" time="0.472">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 4. Sistema de Turnos deve manter histórico de turnos" name="E2E - Regras Específicas do UNO 4. Sistema de Turnos deve manter histórico de turnos" time="0.672">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 5. Regras de UNO e Desafios deve permitir dizer UNO quando jogador tem 1 carta" name="E2E - Regras Específicas do UNO 5. Regras de UNO e Desafios deve permitir dizer UNO quando jogador tem 1 carta" time="0.436">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 5. Regras de UNO e Desafios deve rejeitar UNO quando jogador tem mais de 1 carta" name="E2E - Regras Específicas do UNO 5. Regras de UNO e Desafios deve rejeitar UNO quando jogador tem mais de 1 carta" time="0.401">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 5. Regras de UNO e Desafios deve processar desafio entre jogadores" name="E2E - Regras Específicas do UNO 5. Regras de UNO e Desafios deve processar desafio entre jogadores" time="0.407">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 6. Sistema de Pontuação deve calcular pontuações durante o jogo" name="E2E - Regras Específicas do UNO 6. Sistema de Pontuação deve calcular pontuações durante o jogo" time="0.433">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 6. Sistema de Pontuação deve detectar fim de jogo corretamente" name="E2E - Regras Específicas do UNO 6. Sistema de Pontuação deve detectar fim de jogo corretamente" time="0.417">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 7. Validações de Regras Complexas deve validar sequência de cartas especiais" name="E2E - Regras Específicas do UNO 7. Validações de Regras Complexas deve validar sequência de cartas especiais" time="0.444">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 7. Validações de Regras Complexas deve validar combinações de cartas coringas" name="E2E - Regras Específicas do UNO 7. Validações de Regras Complexas deve validar combinações de cartas coringas" time="0.433">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 7. Validações de Regras Complexas deve manter consistência do estado do jogo" name="E2E - Regras Específicas do UNO 7. Validações de Regras Complexas deve manter consistência do estado do jogo" time="0.628">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 8. Casos Extremos das Regras deve lidar com jogadas simultâneas" name="E2E - Regras Específicas do UNO 8. Casos Extremos das Regras deve lidar com jogadas simultâneas" time="0.473">
+    </testcase>
+    <testcase classname="E2E - Regras Específicas do UNO 8. Casos Extremos das Regras deve validar limites do jogo" name="E2E - Regras Específicas do UNO 8. Casos Extremos das Regras deve validar limites do jogo" time="0.89">
+    </testcase>
+  </testsuite>
+  <testsuite name="E2E - Fluxo Completo de Partida UNO" errors="0" failures="0" skipped="0" timestamp="2025-09-09T19:17:49" time="9.835" tests="21">
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 1. Distribuição de Cartas deve distribuir cartas para múltiplos jogadores" name="E2E - Fluxo Completo de Partida UNO 1. Distribuição de Cartas deve distribuir cartas para múltiplos jogadores" time="0.527">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 1. Distribuição de Cartas deve distribuir número personalizado de cartas" name="E2E - Fluxo Completo de Partida UNO 1. Distribuição de Cartas deve distribuir número personalizado de cartas" time="0.464">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 1. Distribuição de Cartas deve rejeitar distribuição com dados inválidos" name="E2E - Fluxo Completo de Partida UNO 1. Distribuição de Cartas deve rejeitar distribuição com dados inválidos" time="0.416">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 1. Distribuição de Cartas deve rejeitar distribuição para jogo inexistente" name="E2E - Fluxo Completo de Partida UNO 1. Distribuição de Cartas deve rejeitar distribuição para jogo inexistente" time="0.394">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 2. Status do Jogo deve obter status atual do jogo" name="E2E - Fluxo Completo de Partida UNO 2. Status do Jogo deve obter status atual do jogo" time="0.443">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 2. Status do Jogo deve obter status com histórico de turnos" name="E2E - Fluxo Completo de Partida UNO 2. Status do Jogo deve obter status com histórico de turnos" time="0.44">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 3. Ações do Jogador deve permitir jogar carta válida" name="E2E - Fluxo Completo de Partida UNO 3. Ações do Jogador deve permitir jogar carta válida" time="0.411">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 3. Ações do Jogador deve permitir comprar carta" name="E2E - Fluxo Completo de Partida UNO 3. Ações do Jogador deve permitir comprar carta" time="0.448">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 3. Ações do Jogador deve rejeitar ação com dados inválidos" name="E2E - Fluxo Completo de Partida UNO 3. Ações do Jogador deve rejeitar ação com dados inválidos" time="0.414">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 3. Ações do Jogador deve rejeitar jogada sem especificar carta" name="E2E - Fluxo Completo de Partida UNO 3. Ações do Jogador deve rejeitar jogada sem especificar carta" time="0.413">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 4. Sistema UNO deve permitir dizer UNO" name="E2E - Fluxo Completo de Partida UNO 4. Sistema UNO deve permitir dizer UNO" time="0.398">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 4. Sistema UNO deve permitir desafiar jogador" name="E2E - Fluxo Completo de Partida UNO 4. Sistema UNO deve permitir desafiar jogador" time="0.405">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 4. Sistema UNO deve rejeitar UNO com ação inválida" name="E2E - Fluxo Completo de Partida UNO 4. Sistema UNO deve rejeitar UNO com ação inválida" time="0.42">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 5. Finalização do Jogo deve verificar fim do jogo" name="E2E - Fluxo Completo de Partida UNO 5. Finalização do Jogo deve verificar fim do jogo" time="0.428">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 5. Finalização do Jogo deve obter pontuações atuais" name="E2E - Fluxo Completo de Partida UNO 5. Finalização do Jogo deve obter pontuações atuais" time="0.43">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 5. Finalização do Jogo deve obter histórico completo do jogo" name="E2E - Fluxo Completo de Partida UNO 5. Finalização do Jogo deve obter histórico completo do jogo" time="0.415">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 6. Fluxo Completo de Partida deve executar fluxo completo de partida UNO" name="E2E - Fluxo Completo de Partida UNO 6. Fluxo Completo de Partida deve executar fluxo completo de partida UNO" time="0.524">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 7. Casos Extremos e Validações deve rejeitar ações sem autenticação" name="E2E - Fluxo Completo de Partida UNO 7. Casos Extremos e Validações deve rejeitar ações sem autenticação" time="0.415">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 7. Casos Extremos e Validações deve lidar com IDs de jogo malformados" name="E2E - Fluxo Completo de Partida UNO 7. Casos Extremos e Validações deve lidar com IDs de jogo malformados" time="0.433">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 7. Casos Extremos e Validações deve validar parâmetros de ação do jogador" name="E2E - Fluxo Completo de Partida UNO 7. Casos Extremos e Validações deve validar parâmetros de ação do jogador" time="0.474">
+    </testcase>
+    <testcase classname="E2E - Fluxo Completo de Partida UNO 7. Casos Extremos e Validações deve lidar com cartas inexistentes ou inválidas" name="E2E - Fluxo Completo de Partida UNO 7. Casos Extremos e Validações deve lidar com cartas inexistentes ou inválidas" time="0.457">
+    </testcase>
+  </testsuite>
+  <testsuite name="E2E - Gerenciamento de Jogos" errors="0" failures="0" skipped="0" timestamp="2025-09-09T19:17:59" time="8.408" tests="18">
+    <testcase classname="E2E - Gerenciamento de Jogos 1. Criação de Jogos deve criar um novo jogo com sucesso" name="E2E - Gerenciamento de Jogos 1. Criação de Jogos deve criar um novo jogo com sucesso" time="0.377">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 1. Criação de Jogos deve criar jogo com configurações padrão" name="E2E - Gerenciamento de Jogos 1. Criação de Jogos deve criar jogo com configurações padrão" time="0.399">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 1. Criação de Jogos deve rejeitar criação de jogo sem título" name="E2E - Gerenciamento de Jogos 1. Criação de Jogos deve rejeitar criação de jogo sem título" time="0.394">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 1. Criação de Jogos deve rejeitar criação de jogo com maxPlayers inválido" name="E2E - Gerenciamento de Jogos 1. Criação de Jogos deve rejeitar criação de jogo com maxPlayers inválido" time="0.386">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 2. Listagem de Jogos deve listar jogos existentes" name="E2E - Gerenciamento de Jogos 2. Listagem de Jogos deve listar jogos existentes" time="0.52">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 2. Listagem de Jogos deve retornar lista vazia quando não há jogos" name="E2E - Gerenciamento de Jogos 2. Listagem de Jogos deve retornar lista vazia quando não há jogos" time="0.496">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 3. Consulta de Jogo Específico deve obter detalhes de um jogo específico" name="E2E - Gerenciamento de Jogos 3. Consulta de Jogo Específico deve obter detalhes de um jogo específico" time="0.414">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 3. Consulta de Jogo Específico deve retornar erro para jogo inexistente" name="E2E - Gerenciamento de Jogos 3. Consulta de Jogo Específico deve retornar erro para jogo inexistente" time="0.421">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 4. Entrada em Jogos deve permitir entrada em jogo existente" name="E2E - Gerenciamento de Jogos 4. Entrada em Jogos deve permitir entrada em jogo existente" time="0.399">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 4. Entrada em Jogos deve rejeitar entrada em jogo inexistente" name="E2E - Gerenciamento de Jogos 4. Entrada em Jogos deve rejeitar entrada em jogo inexistente" time="0.48">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 4. Entrada em Jogos deve rejeitar entrada sem autenticação" name="E2E - Gerenciamento de Jogos 4. Entrada em Jogos deve rejeitar entrada sem autenticação" time="0.402">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 5. Atualização de Jogos deve atualizar informações do jogo" name="E2E - Gerenciamento de Jogos 5. Atualização de Jogos deve atualizar informações do jogo" time="0.413">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 6. Exclusão de Jogos deve excluir jogo existente" name="E2E - Gerenciamento de Jogos 6. Exclusão de Jogos deve excluir jogo existente" time="0.406">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 6. Exclusão de Jogos deve retornar erro ao excluir jogo inexistente" name="E2E - Gerenciamento de Jogos 6. Exclusão de Jogos deve retornar erro ao excluir jogo inexistente" time="0.39">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 7. Fluxo Completo de Gerenciamento deve executar fluxo completo: criar → listar → consultar → entrar" name="E2E - Gerenciamento de Jogos 7. Fluxo Completo de Gerenciamento deve executar fluxo completo: criar → listar → consultar → entrar" time="0.542">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 8. Casos Extremos deve lidar com IDs de jogo malformados" name="E2E - Gerenciamento de Jogos 8. Casos Extremos deve lidar com IDs de jogo malformados" time="0.497">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 8. Casos Extremos deve validar limites de título do jogo" name="E2E - Gerenciamento de Jogos 8. Casos Extremos deve validar limites de título do jogo" time="0.395">
+    </testcase>
+    <testcase classname="E2E - Gerenciamento de Jogos 8. Casos Extremos deve rejeitar criação sem autenticação" name="E2E - Gerenciamento de Jogos 8. Casos Extremos deve rejeitar criação sem autenticação" time="0.376">
+    </testcase>
+  </testsuite>
+  <testsuite name="E2E - Fluxo de Autenticação" errors="0" failures="0" skipped="0" timestamp="2025-09-09T19:18:08" time="4.613" tests="17">
+    <testcase classname="E2E - Fluxo de Autenticação 1. Registro de Usuário deve registrar um novo usuário com sucesso" name="E2E - Fluxo de Autenticação 1. Registro de Usuário deve registrar um novo usuário com sucesso" time="0.189">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 1. Registro de Usuário deve rejeitar registro com dados inválidos" name="E2E - Fluxo de Autenticação 1. Registro de Usuário deve rejeitar registro com dados inválidos" time="0.011">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 1. Registro de Usuário deve rejeitar registro de usuário duplicado" name="E2E - Fluxo de Autenticação 1. Registro de Usuário deve rejeitar registro de usuário duplicado" time="0.207">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 2. Login de Usuário deve fazer login com credenciais válidas" name="E2E - Fluxo de Autenticação 2. Login de Usuário deve fazer login com credenciais válidas" time="0.352">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 2. Login de Usuário deve rejeitar login com credenciais inválidas" name="E2E - Fluxo de Autenticação 2. Login de Usuário deve rejeitar login com credenciais inválidas" time="0.367">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 2. Login de Usuário deve rejeitar login com email inexistente" name="E2E - Fluxo de Autenticação 2. Login de Usuário deve rejeitar login com email inexistente" time="0.192">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 3. Acesso a Recursos Protegidos deve acessar recurso protegido com token válido" name="E2E - Fluxo de Autenticação 3. Acesso a Recursos Protegidos deve acessar recurso protegido com token válido" time="0.455">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 3. Acesso a Recursos Protegidos deve rejeitar acesso sem token" name="E2E - Fluxo de Autenticação 3. Acesso a Recursos Protegidos deve rejeitar acesso sem token" time="0.376">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 3. Acesso a Recursos Protegidos deve rejeitar acesso com token inválido" name="E2E - Fluxo de Autenticação 3. Acesso a Recursos Protegidos deve rejeitar acesso com token inválido" time="0.368">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 3. Acesso a Recursos Protegidos deve obter perfil do usuário autenticado" name="E2E - Fluxo de Autenticação 3. Acesso a Recursos Protegidos deve obter perfil do usuário autenticado" time="0.392">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 4. Logout de Usuário deve fazer logout com sucesso" name="E2E - Fluxo de Autenticação 4. Logout de Usuário deve fazer logout com sucesso" time="0.4">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 4. Logout de Usuário deve invalidar token após logout" name="E2E - Fluxo de Autenticação 4. Logout de Usuário deve invalidar token após logout" time="0.363">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 5. Fluxo Completo de Autenticação deve executar fluxo completo: registro → login → acesso → logout" name="E2E - Fluxo de Autenticação 5. Fluxo Completo de Autenticação deve executar fluxo completo: registro → login → acesso → logout" time="0.502">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 6. Casos Extremos e Segurança deve rejeitar token malformado" name="E2E - Fluxo de Autenticação 6. Casos Extremos e Segurança deve rejeitar token malformado" time="0.01">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 6. Casos Extremos e Segurança deve rejeitar token expirado simulado" name="E2E - Fluxo de Autenticação 6. Casos Extremos e Segurança deve rejeitar token expirado simulado" time="0.008">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 6. Casos Extremos e Segurança deve validar campos obrigatórios no registro" name="E2E - Fluxo de Autenticação 6. Casos Extremos e Segurança deve validar campos obrigatórios no registro" time="0.018">
+    </testcase>
+    <testcase classname="E2E - Fluxo de Autenticação 6. Casos Extremos e Segurança deve validar campos obrigatórios no login" name="E2E - Fluxo de Autenticação 6. Casos Extremos e Segurança deve validar campos obrigatórios no login" time="0.011">
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -320,6 +320,23 @@ export class GameController {
     }
   };
 
+  getAll = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const games = await this.gameService.getAllGames();
+      res
+        .status(200)
+        .json(formatResponse(true, games, "Jogos listados com sucesso"));
+    } catch (error: any) {
+      res
+        .status(500)
+        .json(
+          formatResponse(false, null, "Erro interno do servidor", [
+            error.message,
+          ])
+        );
+    }
+  };
+
   getById = async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;

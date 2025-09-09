@@ -7,6 +7,7 @@ const gameController = new GameController();
 
 // Rotas básicas de CRUD
 router.post("/", authenticateToken, gameController.create.bind(gameController));
+router.get("/", authenticateToken, gameController.getAll.bind(gameController));
 router.get(
   "/:id",
   authenticateToken,

@@ -1,0 +1,8 @@
+{
+  "success": false,
+  "data": null,
+  "message": "Rota GET /api-docs-json não encontrada",
+  "errors": [
+    "A rota solicitada não existe"
+  ]
+}

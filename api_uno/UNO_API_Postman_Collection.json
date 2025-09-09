@@ -998,7 +998,7 @@
 									},
 									{
 										"key": "Authorization",
-										"value": "Bearer {{player1_token}}"
+										"value": "Bearer {{auth_token}}"
 									}
 								],
 								"body": {
@@ -1043,7 +1043,7 @@
 									},
 									{
 										"key": "Authorization",
-										"value": "Bearer {{player1_token}}"
+										"value": "Bearer {{auth_token}}"
 									}
 								],
 								"body": {
@@ -1083,7 +1083,7 @@
 									},
 									{
 										"key": "Authorization",
-										"value": "Bearer {{player2_token}}"
+										"value": "Bearer {{auth_token}}"
 									}
 								],
 								"body": {
@@ -1128,7 +1128,7 @@
 									},
 									{
 										"key": "Authorization",
-										"value": "Bearer {{player1_token}}"
+										"value": "Bearer {{auth_token}}"
 									}
 								],
 								"body": {
@@ -1177,7 +1177,7 @@
 									},
 									{
 										"key": "Authorization",
-										"value": "Bearer {{player1_token}}"
+										"value": "Bearer {{auth_token}}"
 									}
 								],
 								"body": {
@@ -1217,7 +1217,7 @@
 									},
 									{
 										"key": "Authorization",
-										"value": "Bearer {{player1_token}}"
+										"value": "Bearer {{auth_token}}"
 									}
 								],
 								"body": {
@@ -1257,7 +1257,7 @@
 									},
 									{
 										"key": "Authorization",
-										"value": "Bearer {{player2_token}}"
+										"value": "Bearer {{auth_token}}"
 									}
 								],
 								"body": {
@@ -1298,7 +1298,7 @@
 									},
 									{
 										"key": "Authorization",
-										"value": "Bearer {{player1_token}}"
+										"value": "Bearer {{auth_token}}"
 									}
 								],
 								"url": {

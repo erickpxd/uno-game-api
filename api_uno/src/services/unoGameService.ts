@@ -59,7 +59,14 @@ export class UnoGameService {
       // Verificar se o jogo existe e está ativo
       const game = await prisma.game.findUnique({
         where: { id: gameId },
-        include: { cards: true }
+        include: { 
+          cards: true,
+          gameStates: {
+            include: {
+              player: true
+            }
+          }
+        }
       });
 
       if (!game) {
@@ -70,14 +77,33 @@ export class UnoGameService {
         throw new Error("Game is not active");
       }
 
+      // Verificar quais jogadores realmente estão na partida
+      const playersInGame = game.gameStates.map(gs => gs.player.name);
+      console.log(`Jogadores no jogo (GameState): ${playersInGame.join(', ')}`);
+      console.log(`Jogadores solicitados: ${players.join(', ')}`);
+      
+      // Filtrar apenas os jogadores que estão na partida
+      const validPlayers = players.filter(playerName => 
+        playersInGame.includes(playerName)
+      );
+
+      console.log(`Jogadores válidos encontrados: ${validPlayers.join(', ')}`);
+
+      if (validPlayers.length === 0) {
+        console.error(`Nenhum jogador válido encontrado. Jogadores no jogo: ${playersInGame.join(', ')}, Jogadores solicitados: ${players.join(', ')}`);
+        throw new Error("No valid players found in the game");
+      }
+
+      console.log(`Distribuindo cartas para jogadores na partida: ${validPlayers.join(', ')}`);
+
       // Gerar baralho completo de UNO
       const deck = this.generateUnoDeck();
       
-      // Distribuir cartas recursivamente
-      const playerHands = this.distributeCardsRecursively(players, cardsPerPlayer, deck);
+      // Distribuir cartas recursivamente apenas para jogadores válidos
+      const playerHands = this.distributeCardsRecursively(validPlayers, cardsPerPlayer, deck);
       
       // Salvar cartas no banco de dados
-      await this.savePlayerHands(gameId, playerHands);
+      await this.savePlayerHands(gameId, playerHands, game.gameStates);
       
       // Definir carta inicial na pilha de descarte (vamos criar uma carta real)
       const topCardData = deck[deck.length - 1];
@@ -95,13 +121,14 @@ export class UnoGameService {
         }
       });
       
-      // Por enquanto, vamos deixar currentPlayerId como null até implementar o sistema de players reais
+      // Definir o primeiro jogador como jogador atual
+      const firstPlayer = game.gameStates[0]?.player;
       await prisma.game.update({
         where: { id: gameId },
         data: { 
           topCardId: topCard.id,
           status: GameStatus.ACTIVE,
-          currentPlayerId: null, // TODO: Implementar quando tivermos players reais
+          currentPlayerId: firstPlayer?.id || null,
           turnNumber: 1
         }
       });
@@ -512,8 +539,42 @@ export class UnoGameService {
         throw new Error("Game is not in WAITING status");
       }
 
-      // Por enquanto, apenas retornar sucesso
-      // TODO: Implementar lógica completa de entrada no jogo
+      // Criar ou atualizar GameState para o jogador
+      console.log(`Criando GameState para jogador: ${playerName} (userId: ${userId}) no jogo: ${gameId}`);
+      
+      const gameState = await prisma.gameState.upsert({
+        where: {
+          gameId_playerId: {
+            gameId: gameId,
+            playerId: userId
+          }
+        },
+        update: {
+          handSize: 0,
+          hasDrawn: false,
+          hasPlayed: false,
+          saidUno: false,
+          mustDrawCards: 0,
+          mustSkipTurn: false,
+          chosenColor: null,
+          lastActivity: new Date()
+        },
+        create: {
+          gameId: gameId,
+          playerId: userId,
+          handSize: 0,
+          hasDrawn: false,
+          hasPlayed: false,
+          saidUno: false,
+          mustDrawCards: 0,
+          mustSkipTurn: false,
+          chosenColor: null,
+          lastActivity: new Date()
+        }
+      });
+      
+      console.log(`GameState criado/atualizado:`, gameState);
+
       return {
         message: `Player ${playerName} joined game successfully`,
         gameId: gameId,
@@ -629,14 +690,21 @@ export class UnoGameService {
   /**
    * Salvar mãos dos jogadores no banco
    */
-  private static async savePlayerHands(gameId: string, playerHands: Record<string, string[]>): Promise<void> {
+  private static async savePlayerHands(gameId: string, playerHands: Record<string, string[]>, gameStates: any[]): Promise<void> {
     try {
+      // Criar um mapa de nome do jogador para ID
+      const playerNameToId = new Map<string, string>();
+      gameStates.forEach(gs => {
+        playerNameToId.set(gs.player.name, gs.player.id);
+      });
+
       // Primeiro, vamos criar as cartas no banco de dados
-      const allCards: Array<{color: CardColor, value: CardValue, gameId: string, position: CardPosition}> = [];
+      const allCards: Array<{color: CardColor, value: CardValue, gameId: string, playerId: string, position: CardPosition}> = [];
       
       // Adicionar cartas para cada jogador
       Object.entries(playerHands).forEach(([playerName, cards]) => {
-        if (cards) {
+        const playerId = playerNameToId.get(playerName);
+        if (playerId && cards) {
           cards.forEach(cardStr => {
             const [color, value] = cardStr.split(' ');
             if (color && value) {
@@ -644,6 +712,7 @@ export class UnoGameService {
                 color: color as CardColor,
                 value: value as CardValue,
                 gameId,
+                playerId: playerId,
                 position: CardPosition.HAND
               });
             }
@@ -663,22 +732,28 @@ export class UnoGameService {
       
       logInfo(`Created ${createdCards.length} cards for game ${gameId}`, { gameId, cardCount: createdCards.length });
       
-      // Agora vamos criar um GameState para cada jogador
-      const gameStates = Object.keys(playerHands).map(playerName => ({
-        gameId,
-        playerId: playerName, // Por enquanto usando o nome, depois vamos usar IDs reais
-        handSize: playerHands[playerName]?.length || 0,
-        hasDrawn: false,
-        hasPlayed: false,
-        saidUno: false,
-        mustDrawCards: 0,
-        mustSkipTurn: false,
-        chosenColor: null,
-        lastActivity: new Date()
-      }));
-      
-      // Criar GameStates (comentado por enquanto até resolver o problema de Player)
-      // await prisma.gameState.createMany({ data: gameStates });
+      // Atualizar GameStates existentes com o tamanho da mão
+      for (const [playerName, cards] of Object.entries(playerHands)) {
+        const playerId = playerNameToId.get(playerName);
+        if (playerId) {
+          await prisma.gameState.updateMany({
+            where: {
+              gameId: gameId,
+              playerId: playerId
+            },
+            data: {
+              handSize: cards?.length || 0,
+              hasDrawn: false,
+              hasPlayed: false,
+              saidUno: false,
+              mustDrawCards: 0,
+              mustSkipTurn: false,
+              chosenColor: null,
+              lastActivity: new Date()
+            }
+          });
+        }
+      }
       
       logInfo(`Saving hands for game ${gameId}`, { gameId, playerHands });
     } catch (error) {

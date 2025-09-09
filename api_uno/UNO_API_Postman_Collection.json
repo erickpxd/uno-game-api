@@ -1048,7 +1048,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n  \"playerName\": \"player1\"\n}"
+									"raw": "{\n  \"playerName\": \"Jogador 1\"\n}"
 								},
 								"url": {
 									"raw": "{{base_url}}/api/uno/{{game_id}}/join",
@@ -1088,7 +1088,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n  \"playerName\": \"player2\"\n}"
+									"raw": "{\n  \"playerName\": \"Jogador 2\"\n}"
 								},
 								"url": {
 									"raw": "{{base_url}}/api/uno/{{game_id}}/join",
@@ -1133,7 +1133,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n  \"players\": [\"player1\", \"player2\"],\n  \"cardsPerPlayer\": 7\n}"
+									"raw": "{\n  \"players\": [\"Jogador 1\", \"Jogador 2\"],\n  \"cardsPerPlayer\": 7\n}"
 								},
 								"url": {
 									"raw": "{{base_url}}/api/uno/{{game_id}}/deal-cards",
@@ -1182,7 +1182,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n  \"player\": \"player1\"\n}"
+									"raw": "{\n  \"player\": \"Jogador 1\"\n}"
 								},
 								"url": {
 									"raw": "{{base_url}}/api/uno/{{game_id}}/draw-card",
@@ -1222,7 +1222,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n  \"player\": \"player1\",\n  \"action\": \"say_uno\"\n}"
+									"raw": "{\n  \"player\": \"Jogador 1\",\n  \"action\": \"say_uno\"\n}"
 								},
 								"url": {
 									"raw": "{{base_url}}/api/uno/{{game_id}}/say-uno",
@@ -1262,7 +1262,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n  \"challenger\": \"player2\",\n  \"challengedPlayer\": \"player1\"\n}"
+									"raw": "{\n  \"challenger\": \"Jogador 2\",\n  \"challengedPlayer\": \"Jogador 1\"\n}"
 								},
 								"url": {
 									"raw": "{{base_url}}/api/uno/{{game_id}}/challenge",
@@ -1365,7 +1365,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"players\": [\"player1\", \"player2\", \"player3\", \"player4\"],\n  \"cardsPerPlayer\": 7\n}"
+							"raw": "{\n  \"players\": [\"Jogador 1\", \"Jogador 2\"],\n  \"cardsPerPlayer\": 7\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/deal-cards",
@@ -1398,7 +1398,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player\": \"player1\"\n}"
+							"raw": "{\n  \"player\": \"Jogador 1\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/draw-card",
@@ -1431,7 +1431,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player\": \"player1\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"RED\"\n}"
+							"raw": "{\n  \"player\": \"Jogador 1\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"RED\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/play-card",
@@ -1464,7 +1464,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player\": \"player1\",\n  \"action\": \"say_uno\"\n}"
+							"raw": "{\n  \"player\": \"Jogador 1\",\n  \"action\": \"say_uno\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/say-uno",
@@ -1497,7 +1497,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"challenger\": \"player2\",\n  \"challengedPlayer\": \"player1\"\n}"
+							"raw": "{\n  \"challenger\": \"Jogador 2\",\n  \"challengedPlayer\": \"Jogador 1\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/challenge",
@@ -1530,7 +1530,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player\": \"player1\"\n}"
+							"raw": "{\n  \"player\": \"Jogador 1\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/end-turn",
@@ -1563,7 +1563,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player\": \"player1\",\n  \"action\": \"play_card\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"BLUE\"\n}"
+							"raw": "{\n  \"player\": \"Jogador 1\",\n  \"action\": \"play_card\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"BLUE\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/uno/{{game_id}}/player-action",

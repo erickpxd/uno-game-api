@@ -1255,6 +1255,443 @@ paths:
                     type: string
                     example: "Game scores retrieved successfully"
 
+  # ========== ENDPOINTS ESPECÍFICOS DO JOGO UNO ==========
+  
+  /api/uno/{gameId}/join:
+    post:
+      tags: [Games]
+      summary: Entrar em um jogo UNO
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [playerId]
+              properties:
+                playerId:
+                  type: string
+                  example: "clx1234567890abcdef"
+                  description: "ID do jogador que está entrando no jogo UNO"
+      responses:
+        "200":
+          description: Jogador entrou no jogo UNO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Player joined UNO game successfully"
+        "400":
+          description: Não foi possível entrar no jogo
+
+  /api/uno/{gameId}/deal-cards:
+    post:
+      tags: [Cards]
+      summary: Distribuir cartas aos jogadores
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [players, cardsPerPlayer]
+              properties:
+                players:
+                  type: array
+                  items:
+                    type: string
+                  example: ["player1", "player2", "player3", "player4"]
+                  description: "Lista de nomes dos jogadores"
+                cardsPerPlayer:
+                  type: integer
+                  example: 7
+                  description: "Número de cartas por jogador"
+      responses:
+        "200":
+          description: Cartas distribuídas com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Cards dealt successfully"
+                      topCard:
+                        $ref: "#/components/schemas/Card"
+                  message:
+                    type: string
+                    example: "Cards dealt successfully"
+        "400":
+          description: Erro ao distribuir cartas
+
+  /api/uno/{gameId}/draw-card:
+    post:
+      tags: [Cards]
+      summary: Comprar uma carta no jogo UNO
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player]
+              properties:
+                player:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador que está comprando a carta"
+      responses:
+        "200":
+          description: Carta comprada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      card:
+                        $ref: "#/components/schemas/Card"
+                      message:
+                        type: string
+                        example: "Card drawn successfully"
+                  message:
+                    type: string
+                    example: "Card drawn successfully"
+        "400":
+          description: Erro ao comprar carta
+
+  /api/uno/{gameId}/say-uno:
+    patch:
+      tags: [Cards]
+      summary: Dizer "Uno" quando tem apenas uma carta
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player, action]
+              properties:
+                player:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador que está dizendo 'Uno'"
+                action:
+                  type: string
+                  example: "say_uno"
+                  description: "Ação sendo executada"
+      responses:
+        "200":
+          description: "Uno dito com sucesso"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "UNO said successfully"
+                      player:
+                        type: string
+                        example: "player1"
+                  message:
+                    type: string
+                    example: "UNO dito com sucesso"
+        "400":
+          description: Erro ao dizer "Uno"
+
+  /api/uno/{gameId}/challenge:
+    post:
+      tags: [Cards]
+      summary: Desafiar jogador que não disse "Uno"
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenger, challengedPlayer]
+              properties:
+                challenger:
+                  type: string
+                  example: "player2"
+                  description: "Nome do jogador que está desafiando"
+                challengedPlayer:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador que está sendo desafiado"
+      responses:
+        "200":
+          description: Desafio realizado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Challenge successful. player1 forgot to say UNO and draws 2 cards."
+                      nextPlayer:
+                        type: string
+                        example: "player2"
+                      success:
+                        type: boolean
+                        example: true
+                  message:
+                    type: string
+                    example: "Desafio realizado com sucesso"
+        "400":
+          description: Desafio falhou
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Desafio falhou"
+                  errors:
+                    type: array
+                    items:
+                      type: string
+                    example: ["Challenge failed. Player said UNO on time."]
+
+  /api/uno/{gameId}/end-turn:
+    put:
+      tags: [Games]
+      summary: Finalizar turno do jogador
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player]
+              properties:
+                player:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador que está finalizando o turno"
+      responses:
+        "200":
+          description: Turno finalizado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Turn ended successfully"
+                      nextPlayer:
+                        type: string
+                        example: "player2"
+                  message:
+                    type: string
+                    example: "Turno finalizado com sucesso"
+        "400":
+          description: Erro ao finalizar turno
+
+  /api/uno/{gameId}/player-action:
+    put:
+      tags: [Cards]
+      summary: Ação combinada: jogar carta ou comprar carta (finaliza turno automaticamente)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player, action]
+              properties:
+                player:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador"
+                action:
+                  type: string
+                  enum: [play_card, draw_card]
+                  example: "play_card"
+                  description: "Tipo de ação"
+                cardId:
+                  type: string
+                  example: "clx5555555555555555"
+                  description: "ID da carta (apenas para play_card)"
+                chosenColor:
+                  type: string
+                  enum: [RED, BLUE, GREEN, YELLOW]
+                  example: "BLUE"
+                  description: "Cor escolhida (apenas para cartas coringas)"
+      responses:
+        "200":
+          description: Ação executada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Action executed successfully"
+                      nextPlayer:
+                        type: string
+                        example: "player2"
+                  message:
+                    type: string
+                    example: "Ação executada com sucesso"
+        "400":
+          description: Erro ao executar ação
+
+  /api/uno/{gameId}/scores:
+    get:
+      tags: [Scores]
+      summary: Obter pontuações atuais do jogo UNO
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      responses:
+        "200":
+          description: Pontuações obtidas com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      scores:
+                        type: object
+                        additionalProperties:
+                          type: integer
+                        example:
+                          player1: 0
+                          player2: 50
+                          player3: 25
+                          player4: 75
+                  message:
+                    type: string
+                    example: "Scores retrieved successfully"
+        "404":
+          description: Jogo não encontrado
+
 components:
   securitySchemes:
     bearerAuth:

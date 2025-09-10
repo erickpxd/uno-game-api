@@ -1,6 +1,6 @@
-import { Router, Request, Response } from 'express';
-import { MemoizationMiddleware } from '../middleware/memoization';
-import { UNOCacheConfig } from '../middleware/uno-cache-config';
+import { Router, Request, Response } from "express";
+import { MemoizationMiddleware } from "../middleware/memoization";
+import { UNOCacheConfig } from "../middleware/uno-cache-config";
 
 const router = Router();
 
@@ -11,15 +11,15 @@ const caches = {
   games: new MemoizationMiddleware(UNOCacheConfig.getActiveGamesConfig()),
   scores: new MemoizationMiddleware(UNOCacheConfig.getScoresConfig()),
   rules: new MemoizationMiddleware(UNOCacheConfig.getRulesConfig()),
-  stats: new MemoizationMiddleware(UNOCacheConfig.getStatsConfig())
+  stats: new MemoizationMiddleware(UNOCacheConfig.getStatsConfig()),
 };
 
 // Rota para obter estatísticas de todos os caches
-router.get('/stats', (req: Request, res: Response) => {
+router.get("/stats", (req: Request, res: Response) => {
   try {
     const allStats = {
       timestamp: new Date().toISOString(),
-      caches: {} as any
+      caches: {} as any,
     };
 
     // Coletar estatísticas de cada cache
@@ -28,124 +28,139 @@ router.get('/stats', (req: Request, res: Response) => {
     });
 
     // Calcular estatísticas agregadas
-    const totalHits = Object.values(allStats.caches).reduce((sum: number, cache: any) => sum + cache.hits, 0);
-    const totalMisses = Object.values(allStats.caches).reduce((sum: number, cache: any) => sum + cache.misses, 0);
-    const totalSize = Object.values(allStats.caches).reduce((sum: number, cache: any) => sum + cache.size, 0);
-    const totalMaxSize = Object.values(allStats.caches).reduce((sum: number, cache: any) => sum + cache.maxSize, 0);
+    const totalHits = Object.values(allStats.caches).reduce(
+      (sum: number, cache: any) => sum + cache.hits,
+      0
+    );
+    const totalMisses = Object.values(allStats.caches).reduce(
+      (sum: number, cache: any) => sum + cache.misses,
+      0
+    );
+    const totalSize = Object.values(allStats.caches).reduce(
+      (sum: number, cache: any) => sum + cache.size,
+      0
+    );
+    const totalMaxSize = Object.values(allStats.caches).reduce(
+      (sum: number, cache: any) => sum + cache.maxSize,
+      0
+    );
 
-    allStats.aggregated = {
+    (allStats as any).aggregated = {
       totalHits,
       totalMisses,
       totalSize,
       totalMaxSize,
-      overallHitRate: totalHits + totalMisses > 0 ? totalHits / (totalHits + totalMisses) : 0
+      overallHitRate:
+        totalHits + totalMisses > 0 ? totalHits / (totalHits + totalMisses) : 0,
     };
 
     res.json({
       success: true,
-      data: allStats
+      data: allStats,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: 'Erro ao obter estatísticas do cache',
-      details: error instanceof Error ? error.message : 'Erro desconhecido'
+      error: "Erro ao obter estatísticas do cache",
+      details: error instanceof Error ? error.message : "Erro desconhecido",
     });
   }
 });
 
 // Rota para obter estatísticas de um cache específico
-router.get('/stats/:cacheName', (req: Request, res: Response) => {
+router.get("/stats/:cacheName", (req: Request, res: Response): void => {
   try {
     const { cacheName } = req.params;
-    
+
     if (!caches[cacheName as keyof typeof caches]) {
-      return res.status(404).json({
+      res.status(404).json({
         success: false,
-        error: `Cache '${cacheName}' não encontrado`
+        error: `Cache '${cacheName}' não encontrado`,
       });
+      return;
     }
 
     const stats = caches[cacheName as keyof typeof caches].getStats();
-    
+
     res.json({
       success: true,
       data: {
         cacheName,
         timestamp: new Date().toISOString(),
-        stats
-      }
+        stats,
+      },
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: 'Erro ao obter estatísticas do cache',
-      details: error instanceof Error ? error.message : 'Erro desconhecido'
+      error: "Erro ao obter estatísticas do cache",
+      details: error instanceof Error ? error.message : "Erro desconhecido",
     });
   }
 });
 
 // Rota para limpar um cache específico
-router.delete('/clear/:cacheName', (req: Request, res: Response) => {
+router.delete("/clear/:cacheName", (req: Request, res: Response): void => {
   try {
     const { cacheName } = req.params;
-    
+
     if (!caches[cacheName as keyof typeof caches]) {
-      return res.status(404).json({
+      res.status(404).json({
         success: false,
-        error: `Cache '${cacheName}' não encontrado`
+        error: `Cache '${cacheName}' não encontrado`,
       });
+      return;
     }
 
     caches[cacheName as keyof typeof caches].clearCache();
-    
+
     res.json({
       success: true,
       message: `Cache '${cacheName}' foi limpo com sucesso`,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: 'Erro ao limpar o cache',
-      details: error instanceof Error ? error.message : 'Erro desconhecido'
+      error: "Erro ao limpar o cache",
+      details: error instanceof Error ? error.message : "Erro desconhecido",
     });
   }
 });
 
 // Rota para limpar todos os caches
-router.delete('/clear', (req: Request, res: Response) => {
+router.delete("/clear", (req: Request, res: Response) => {
   try {
     Object.entries(caches).forEach(([name, cache]) => {
       cache.clearCache();
     });
-    
+
     res.json({
       success: true,
-      message: 'Todos os caches foram limpos com sucesso',
+      message: "Todos os caches foram limpos com sucesso",
       timestamp: new Date().toISOString(),
-      clearedCaches: Object.keys(caches)
+      clearedCaches: Object.keys(caches),
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: 'Erro ao limpar os caches',
-      details: error instanceof Error ? error.message : 'Erro desconhecido'
+      error: "Erro ao limpar os caches",
+      details: error instanceof Error ? error.message : "Erro desconhecido",
     });
   }
 });
 
 // Rota para obter informações sobre os caches configurados
-router.get('/info', (req: Request, res: Response) => {
+router.get("/info", (req: Request, res: Response) => {
   try {
     const cacheInfo = Object.entries(caches).map(([name, cache]) => ({
       name,
       config: {
         maxSize: cache.getStats().maxSize,
-        ttl: 'Configurado via UNOCacheConfig',
-        includePaths: 'Configurado via UNOCacheConfig',
-        includeMethods: 'Configurado via UNOCacheConfig'
-      }
+        ttl: "Configurado via UNOCacheConfig",
+        includePaths: "Configurado via UNOCacheConfig",
+        includeMethods: "Configurado via UNOCacheConfig",
+      },
     }));
 
     res.json({
@@ -153,14 +168,14 @@ router.get('/info', (req: Request, res: Response) => {
       data: {
         timestamp: new Date().toISOString(),
         totalCaches: cacheInfo.length,
-        caches: cacheInfo
-      }
+        caches: cacheInfo,
+      },
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: 'Erro ao obter informações dos caches',
-      details: error instanceof Error ? error.message : 'Erro desconhecido'
+      error: "Erro ao obter informações dos caches",
+      details: error instanceof Error ? error.message : "Erro desconhecido",
     });
   }
 });

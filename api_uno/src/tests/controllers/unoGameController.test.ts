@@ -309,11 +309,14 @@ describe("UnoGameController", () => {
     it("should challenge player successfully", async () => {
       const mockResult = {
         success: true,
-        message: "Challenge successful. Player1 forgot to say UNO and draws 2 cards.",
+        message:
+          "Challenge successful. Player1 forgot to say UNO and draws 2 cards.",
         nextPlayer: "Player3",
       };
 
-      (UnoGameService.challengePlayer as jest.Mock).mockResolvedValue(mockResult);
+      (UnoGameService.challengePlayer as jest.Mock).mockResolvedValue(
+        mockResult
+      );
 
       await unoGameController.challengePlayer(
         mockRequest as Request,
@@ -508,7 +511,10 @@ describe("UnoGameController", () => {
 
     it("should get game status successfully", async () => {
       const mockResult = {
+        gameId: "game-123",
         currentPlayer: "Player1",
+        direction: "CLOCKWISE",
+        status: "ACTIVE",
         topCard: "Green 7",
         hands: {
           Player1: ["Red 3", "Blue Skip"],
@@ -519,9 +525,10 @@ describe("UnoGameController", () => {
           { player: "Player1", action: "Played Green 7" },
           { player: "Player2", action: "Drew a card" },
         ],
+        turnNumber: undefined,
       };
 
-      (UnoGameService.getGameStatus as jest.Mock).mockResolvedValue(mockResult);
+      (UnoGameService.getGameState as jest.Mock).mockResolvedValue(mockResult);
 
       await unoGameController.getGameStatus(
         mockRequest as Request,
@@ -531,7 +538,16 @@ describe("UnoGameController", () => {
       expect(mockStatus).toHaveBeenCalledWith(200);
       expect(mockJson).toHaveBeenCalledWith({
         success: true,
-        data: mockResult,
+        data: {
+          gameId: "game-123",
+          status: "ACTIVE",
+          currentPlayer: mockResult.currentPlayer,
+          direction: "CLOCKWISE",
+          topCard: mockResult.topCard,
+          hands: mockResult.hands,
+          turnHistory: mockResult.turnHistory,
+          turnNumber: undefined,
+        },
         message: "Status do jogo obtido com sucesso",
         errors: [],
       });
@@ -556,7 +572,7 @@ describe("UnoGameController", () => {
 
     it("should handle service errors", async () => {
       const error = new Error("Service error");
-      (UnoGameService.getGameStatus as jest.Mock).mockRejectedValue(error);
+      (UnoGameService.getGameState as jest.Mock).mockRejectedValue(error);
 
       await unoGameController.getGameStatus(
         mockRequest as Request,
@@ -671,7 +687,9 @@ describe("UnoGameController", () => {
         ],
       };
 
-      (UnoGameService.getGameHistory as jest.Mock).mockResolvedValue(mockResult);
+      (UnoGameService.getGameHistory as jest.Mock).mockResolvedValue(
+        mockResult
+      );
 
       await unoGameController.getGameHistory(
         mockRequest as Request,
@@ -739,7 +757,9 @@ describe("UnoGameController", () => {
         },
       };
 
-      (UnoGameService.getCurrentScores as jest.Mock).mockResolvedValue(mockResult);
+      (UnoGameService.getCurrentScores as jest.Mock).mockResolvedValue(
+        mockResult
+      );
 
       await unoGameController.getCurrentScores(
         mockRequest as Request,

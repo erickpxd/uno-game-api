@@ -20,7 +20,9 @@ export class PlayerController {
   getAll = async (req: Request, res: Response): Promise<void> => {
     try {
       const players = await this.playerService.getAllPlayers();
-      res.status(200).json(formatResponse(true, players, "Jogadores encontrados"));
+      res
+        .status(200)
+        .json(formatResponse(true, players, "Jogadores encontrados"));
     } catch (error: any) {
       res
         .status(500)
@@ -305,7 +307,9 @@ export class PlayerController {
         id as string,
         req.body
       );
-      res.json(formatResponse(true, player, "Jogador atualizado com sucesso"));
+      res
+        .status(200)
+        .json(formatResponse(true, player, "Jogador atualizado com sucesso"));
     } catch (error: any) {
       res
         .status(500)
@@ -321,7 +325,9 @@ export class PlayerController {
     try {
       const { id } = req.params;
       await this.playerService.deletePlayer(`${id}`);
-      res.status(200).json(formatResponse(true, null, "Jogador deletado com sucesso"));
+      res
+        .status(200)
+        .json(formatResponse(true, null, "Jogador deletado com sucesso"));
     } catch (error: any) {
       res
         .status(500)

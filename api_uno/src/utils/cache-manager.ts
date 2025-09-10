@@ -1,4 +1,8 @@
-import { CacheEntry, CacheStats, MemoizationConfig } from '../types/memoization';
+import {
+  CacheEntry,
+  CacheStats,
+  MemoizationConfig,
+} from "../types/memoization";
 
 export class CacheManager {
   private cache: Map<string, CacheEntry> = new Map();
@@ -13,8 +17,8 @@ export class CacheManager {
   }
 
   set(key: string, data: any): void {
-    // Remover entrada mais antiga se o cache estiver cheio
-    if (this.cache.size >= this.config.maxSize) {
+    // Remover entradas mais antigas se o cache estiver cheio
+    while (this.cache.size >= this.config.maxSize) {
       this.removeLRU();
     }
 
@@ -22,7 +26,7 @@ export class CacheManager {
       data,
       timestamp: Date.now(),
       accessCount: 1,
-      lastAccessed: Date.now()
+      lastAccessed: Date.now(),
     };
 
     this.cache.set(key, entry);
@@ -30,7 +34,7 @@ export class CacheManager {
 
   get(key: string): any | null {
     const entry = this.cache.get(key);
-    
+
     if (!entry) {
       this.misses++;
       return null;
@@ -54,13 +58,13 @@ export class CacheManager {
   has(key: string): boolean {
     const entry = this.cache.get(key);
     if (!entry) return false;
-    
+
     // Verificar se a entrada expirou
     if (Date.now() - entry.timestamp > this.config.ttl) {
       this.cache.delete(key);
       return false;
     }
-    
+
     return true;
   }
 
@@ -93,7 +97,7 @@ export class CacheManager {
       misses: this.misses,
       size: this.cache.size,
       maxSize: this.config.maxSize,
-      hitRate: total > 0 ? this.hits / total : 0
+      hitRate: total > 0 ? this.hits / total : 0,
     };
   }
 

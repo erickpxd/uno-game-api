@@ -21,8 +21,10 @@ const swaggerDocument = YAML.load(path.join(__dirname, "swagger.yaml"));
 
 const app = express();
 
-// Configurar tratamento global de erros
-setupGlobalErrorHandling();
+// Configurar tratamento global de erros (somente em produção)
+if (process.env.NODE_ENV !== "test") {
+  setupGlobalErrorHandling();
+}
 const setupSwagger = (app: Express): void => {
   // Rota para servir a UI do Swagger
   app.use("/api-docs", swaggerUi.serve);
@@ -70,10 +72,17 @@ app.get("/", (req, res) => {
       cards: "/api/cards",
       scores: "/api/scores",
       stats: "/api/stats",
+      uno: "/api/uno",
+      websocket: "/api/websocket",
+      cache: "/api/cache",
     },
     docs: {
       health: "/health",
       swagger: "/api-docs",
+    },
+    realtime: {
+      websocket: "ws://localhost:3000",
+      description: "Real-time game updates via WebSocket",
     },
   });
 });

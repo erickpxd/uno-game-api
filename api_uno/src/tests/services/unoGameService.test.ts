@@ -1,6 +1,12 @@
 import { UnoGameService } from "../../services/unoGameService";
 import { prisma } from "../../database/client";
-import { GameStatus, CardColor, CardValue, CardPosition, MoveType } from "@prisma/client";
+import {
+  GameStatus,
+  CardColor,
+  CardValue,
+  CardPosition,
+  MoveType,
+} from "@prisma/client";
 
 // Mock do Prisma
 jest.mock("../../database/client", () => ({
@@ -13,7 +19,10 @@ jest.mock("../../database/client", () => ({
     card: {
       create: jest.fn(),
       createMany: jest.fn(),
+      findFirst: jest.fn(),
       findMany: jest.fn(),
+      update: jest.fn(),
+      count: jest.fn(),
     },
     gameMove: {
       create: jest.fn(),
@@ -24,9 +33,12 @@ jest.mock("../../database/client", () => ({
       findMany: jest.fn(),
       update: jest.fn(),
       updateMany: jest.fn(),
+      upsert: jest.fn(),
     },
     score: {
+      findFirst: jest.fn(),
       findMany: jest.fn(),
+      update: jest.fn(),
     },
   },
 }));
@@ -73,7 +85,7 @@ describe("UnoGameService", () => {
       (prisma.card.create as jest.Mock).mockResolvedValue(mockTopCard);
       (prisma.game.update as jest.Mock).mockResolvedValue(mockGame);
       (prisma.gameMove.create as jest.Mock).mockResolvedValue({});
-      
+
       // Mock da transação para savePlayerHands
       (prisma.$transaction as jest.Mock).mockImplementation((callback) => {
         const tx = {
@@ -120,7 +132,9 @@ describe("UnoGameService", () => {
           players: ["Player1"],
           cardsPerPlayer: 7,
         })
-      ).rejects.toThrow("Failed to deal cards: Game is not active");
+      ).rejects.toThrow(
+        "Failed to deal cards: Game is not available for card dealing"
+      );
     });
 
     it("should throw error when no players available", async () => {
@@ -128,7 +142,7 @@ describe("UnoGameService", () => {
       (prisma.card.create as jest.Mock).mockResolvedValue(mockTopCard);
       (prisma.game.update as jest.Mock).mockResolvedValue(mockGame);
       (prisma.gameMove.create as jest.Mock).mockResolvedValue({});
-      
+
       (prisma.$transaction as jest.Mock).mockImplementation((callback: any) => {
         // Simula o contexto de transação
         const tx = {
@@ -152,17 +166,45 @@ describe("UnoGameService", () => {
     const mockGame = {
       id: "game-123",
       currentPlayerId: "Player1",
+      currentTurn: 0,
       topCard: {
         color: CardColor.RED,
         value: CardValue.SEVEN,
       },
       gameStates: [],
+      scores: [
+        {
+          playerId: "Player1",
+          player: { username: "Player1" },
+          position: 0,
+          handSize: 7,
+        },
+        {
+          playerId: "Player2",
+          player: { username: "Player2" },
+          position: 1,
+          handSize: 7,
+        },
+      ],
     };
 
     it("should play card successfully", async () => {
       (prisma.game.findUnique as jest.Mock).mockResolvedValue(mockGame);
+      (prisma.card.findFirst as jest.Mock).mockResolvedValue({
+        id: "card1",
+        color: "RED",
+        value: "EIGHT",
+        playerId: "Player1",
+      });
+      (prisma.card.count as jest.Mock).mockResolvedValue(6); // Player has 6 cards left
+      (prisma.card.update as jest.Mock).mockResolvedValue({});
       (prisma.game.update as jest.Mock).mockResolvedValue(mockGame);
       (prisma.gameMove.create as jest.Mock).mockResolvedValue({});
+      // Mock checkGameEnd - players exist and have cards
+      (prisma.score.findMany as jest.Mock).mockResolvedValue([
+        { playerId: "Player1", player: { username: "Player1" } },
+        { playerId: "Player2", player: { username: "Player2" } },
+      ]);
 
       const result = await UnoGameService.playCard("game-123", {
         player: "Player1",
@@ -175,6 +217,12 @@ describe("UnoGameService", () => {
 
     it("should reject invalid card", async () => {
       (prisma.game.findUnique as jest.Mock).mockResolvedValue(mockGame);
+      (prisma.card.findFirst as jest.Mock).mockResolvedValue({
+        id: "card1",
+        color: "BLUE",
+        value: "NINE",
+        playerId: "Player1",
+      });
 
       const result = await UnoGameService.playCard("game-123", {
         player: "Player1",
@@ -182,14 +230,17 @@ describe("UnoGameService", () => {
       });
 
       expect(result.success).toBe(false);
-      expect(result.message).toBe("Invalid card. Please play a card that matches the top card on the discard pile.");
+      expect(result.message).toBe(
+        "Invalid card. Please play a card that matches the top card on the discard pile."
+      );
     });
 
     it("should throw error when not player's turn", async () => {
-      (prisma.game.findUnique as jest.Mock).mockResolvedValue({
+      const notMyTurnGame = {
         ...mockGame,
-        currentPlayerId: "Player2",
-      });
+        currentTurn: 1, // Player2's turn (position 1)
+      };
+      (prisma.game.findUnique as jest.Mock).mockResolvedValue(notMyTurnGame);
 
       await expect(
         UnoGameService.playCard("game-123", {
@@ -204,10 +255,35 @@ describe("UnoGameService", () => {
     const mockGame = {
       id: "game-123",
       currentPlayerId: "Player1",
+      currentTurn: 0,
+      scores: [
+        {
+          playerId: "Player1",
+          player: { username: "Player1" },
+          position: 0,
+          handSize: 7,
+        },
+        {
+          playerId: "Player2",
+          player: { username: "Player2" },
+          position: 1,
+          handSize: 7,
+        },
+      ],
     };
 
     it("should draw card successfully", async () => {
-      (prisma.game.findUnique as jest.Mock).mockResolvedValue(mockGame);
+      // Mock para drawCard function
+      (prisma.game.findUnique as jest.Mock)
+        .mockResolvedValueOnce(mockGame) // First call in drawCard
+        .mockResolvedValueOnce({ ...mockGame, direction: "CLOCKWISE" }); // Second call in advanceToNextPlayer
+      (prisma.card.findFirst as jest.Mock).mockResolvedValue({
+        id: "deckCard1",
+        color: "GREEN",
+        value: "THREE",
+      });
+      (prisma.card.update as jest.Mock).mockResolvedValue({});
+      (prisma.game.update as jest.Mock).mockResolvedValue({});
       (prisma.gameMove.create as jest.Mock).mockResolvedValue({});
 
       const result = await UnoGameService.drawCard("game-123", "Player1");
@@ -219,7 +295,7 @@ describe("UnoGameService", () => {
     it("should throw error when not player's turn", async () => {
       (prisma.game.findUnique as jest.Mock).mockResolvedValue({
         ...mockGame,
-        currentPlayerId: "Player2",
+        currentTurn: 1, // Player2's turn
       });
 
       await expect(
@@ -231,13 +307,18 @@ describe("UnoGameService", () => {
   describe("sayUno", () => {
     const mockGameState = {
       id: "state-123",
+      playerId: "Player1",
       handSize: 1,
       saidUno: false,
     };
 
     it("should say UNO successfully", async () => {
-      (prisma.gameState.findFirst as jest.Mock).mockResolvedValue(mockGameState);
-      (prisma.gameState.update as jest.Mock).mockResolvedValue(mockGameState);
+      (prisma.score.findFirst as jest.Mock).mockResolvedValue({
+        playerId: "Player1",
+        player: { username: "Player1" },
+      });
+      (prisma.card.count as jest.Mock).mockResolvedValue(1); // Player has 1 card
+      (prisma.gameState.upsert as jest.Mock).mockResolvedValue({});
       (prisma.gameMove.create as jest.Mock).mockResolvedValue({});
 
       const result = await UnoGameService.sayUno("game-123", {
@@ -249,17 +330,20 @@ describe("UnoGameService", () => {
     });
 
     it("should throw error when player has more than 1 card", async () => {
-      (prisma.gameState.findFirst as jest.Mock).mockResolvedValue({
-        ...mockGameState,
-        handSize: 3,
+      (prisma.score.findFirst as jest.Mock).mockResolvedValue({
+        playerId: "Player1",
+        player: { username: "Player1" },
       });
+      (prisma.card.count as jest.Mock).mockResolvedValue(3); // Player has more than 1 card
 
       await expect(
         UnoGameService.sayUno("game-123", {
           player: "Player1",
           action: "Say UNO",
         })
-      ).rejects.toThrow("Failed to say UNO: You can only say UNO when you have 1 card left");
+      ).rejects.toThrow(
+        "Failed to say UNO: You can only say UNO when you have exactly 1 card left"
+      );
     });
 
     it("should throw error for invalid action", async () => {
@@ -274,18 +358,57 @@ describe("UnoGameService", () => {
 
   describe("challengePlayer", () => {
     it("should challenge player successfully", async () => {
-      (prisma.gameState.findFirst as jest.Mock).mockResolvedValue({
-        playerId: "Player1",
-        handSize: 1,
-        saidUno: false,
+      // Mock game.findUnique for internal functions that might need it
+      (prisma.game.findUnique as jest.Mock).mockResolvedValue({
+        id: "game-123",
+        direction: "CLOCKWISE",
+        currentTurn: 0,
+        scores: [
+          { playerId: "Player1", player: { username: "Player1" } },
+          { playerId: "Player2", player: { username: "Player2" } },
+        ],
       });
-      (prisma.gameState.findMany as jest.Mock).mockResolvedValue([
-        { playerId: "Player1", handSize: 1, saidUno: false },
-        { playerId: "Player2", handSize: 3, saidUno: true },
-      ]);
-      (prisma.game.update as jest.Mock).mockResolvedValue({});
+      (prisma.score.findFirst as jest.Mock)
+        .mockResolvedValueOnce({
+          // Challenger
+          playerId: "Player2",
+          player: { username: "Player2" },
+        })
+        .mockResolvedValueOnce({
+          // Challenged player
+          playerId: "Player1",
+          player: { username: "Player1" },
+        });
+      (prisma.card.count as jest.Mock).mockResolvedValue(1); // Challenged player has 1 card
+      (prisma.gameState.findFirst as jest.Mock).mockResolvedValue({
+        saidUno: false, // Challenged player didn't say UNO
+      });
+      // Mock drawCardFromDeck - needs findFirst for DECK cards
+      (prisma.card.findFirst as jest.Mock)
+        .mockResolvedValueOnce({
+          id: "deck1",
+          color: "BLUE",
+          value: "ONE",
+          position: "DECK",
+          playerId: null,
+        })
+        .mockResolvedValueOnce({
+          id: "deck2",
+          color: "RED",
+          value: "TWO",
+          position: "DECK",
+          playerId: null,
+        });
+      (prisma.card.update as jest.Mock).mockResolvedValue({});
+      (prisma.$transaction as jest.Mock).mockImplementation((callback: any) => {
+        const tx = {
+          card: {
+            create: jest.fn().mockResolvedValue({ id: "card1" }),
+          },
+        };
+        return callback(tx);
+      });
       (prisma.gameMove.create as jest.Mock).mockResolvedValue({});
-      (prisma.card.findMany as jest.Mock).mockResolvedValue([]);
 
       const result = await UnoGameService.challengePlayer("game-123", {
         challenger: "Player2",
@@ -297,18 +420,28 @@ describe("UnoGameService", () => {
     });
 
     it("should throw error when challenged player doesn't have 1 card", async () => {
-      (prisma.gameState.findFirst as jest.Mock).mockResolvedValue({
-        playerId: "Player1",
-        handSize: 2,
-        saidUno: false,
+      (prisma.score.findFirst as jest.Mock)
+        .mockResolvedValueOnce({
+          // Challenger
+          playerId: "Player2",
+          player: { username: "Player2" },
+        })
+        .mockResolvedValueOnce({
+          // Challenged player
+          playerId: "Player1",
+          player: { username: "Player1" },
+        });
+      (prisma.card.count as jest.Mock).mockResolvedValue(2); // Challenged player has 2 cards (not 1)
+
+      const result = await UnoGameService.challengePlayer("game-123", {
+        challenger: "Player2",
+        challengedPlayer: "Player1",
       });
 
-      await expect(
-        UnoGameService.challengePlayer("game-123", {
-          challenger: "Player2",
-          challengedPlayer: "Player1",
-        })
-      ).rejects.toThrow("Challenge failed: Challenge failed. Player does not have 1 card left.");
+      expect(result.success).toBe(false);
+      expect(result.message).toBe(
+        "Challenge failed. Player does not have exactly 1 card left."
+      );
     });
   });
 
@@ -316,7 +449,22 @@ describe("UnoGameService", () => {
     const mockGame = {
       id: "game-123",
       currentPlayerId: "Player1",
+      currentTurn: 0,
       turnNumber: 1,
+      scores: [
+        {
+          playerId: "Player1",
+          player: { username: "Player1" },
+          position: 0,
+          handSize: 3,
+        },
+        {
+          playerId: "Player2",
+          player: { username: "Player2" },
+          position: 1,
+          handSize: 5,
+        },
+      ],
     };
 
     it("should end player turn successfully", async () => {
@@ -332,7 +480,7 @@ describe("UnoGameService", () => {
     it("should throw error when not player's turn", async () => {
       (prisma.game.findUnique as jest.Mock).mockResolvedValue({
         ...mockGame,
-        currentPlayerId: "Player2",
+        currentTurn: 1, // Player2's turn
       });
 
       await expect(
@@ -343,34 +491,40 @@ describe("UnoGameService", () => {
 
   describe("checkGameEnd", () => {
     it("should return null when game continues", async () => {
-      (prisma.gameState.findMany as jest.Mock).mockResolvedValue([
-        { playerId: "Player1", handSize: 3 },
-        { playerId: "Player2", handSize: 2 },
-        { playerId: "Player3", handSize: 1 },
+      (prisma.score.findMany as jest.Mock).mockResolvedValue([
+        { playerId: "Player1", player: { username: "Player1" } },
+        { playerId: "Player2", player: { username: "Player2" } },
       ]);
+      (prisma.card.count as jest.Mock).mockResolvedValue(3); // All players have cards
 
       const result = await UnoGameService.checkGameEnd("game-123");
       expect(result).toBeNull();
     });
 
     it("should end game when player wins", async () => {
-      // Mock the findMany method to filter based on handSize > 0
-      (prisma.gameState.findMany as jest.Mock).mockImplementation((args) => {
-        if (args.where.handSize && args.where.handSize.gt === 0) {
-          // Return only players with handSize > 0
-          return [
-            { playerId: "Player2", handSize: 3 },
-          ];
-        }
-        // Return all players for other queries
-        return [
-          { playerId: "Player1", handSize: 0 },
-          { playerId: "Player2", handSize: 3 },
-          { playerId: "Player3", handSize: 0 },
-        ];
+      // Mock for calculateFinalScores function
+      (prisma.game.findUnique as jest.Mock).mockResolvedValue({
+        id: "game-123",
+        scores: [
+          { playerId: "Player1", player: { username: "Player1" } },
+          { playerId: "Player2", player: { username: "Player2" } },
+        ],
+        cards: [{ playerId: "Player2", value: "THREE", color: "RED" }],
       });
+      (prisma.score.findMany as jest.Mock).mockResolvedValue([
+        { playerId: "Player1", player: { username: "Player1" } },
+        { playerId: "Player2", player: { username: "Player2" } },
+      ]);
+      (prisma.card.count as jest.Mock)
+        .mockResolvedValueOnce(0) // Player1 has 0 cards (wins)
+        .mockResolvedValueOnce(3); // Player2 has 3 cards
+      (prisma.card.findMany as jest.Mock).mockResolvedValue([
+        { value: "THREE", color: "RED" }, // Cards in Player2's hand
+      ]);
       (prisma.game.update as jest.Mock).mockResolvedValue({});
       (prisma.gameMove.create as jest.Mock).mockResolvedValue({});
+      // Mock for calculateFinalScores - needs score.update
+      (prisma.score.update as jest.Mock).mockResolvedValue({});
 
       const result = await UnoGameService.checkGameEnd("game-123");
 
@@ -384,9 +538,12 @@ describe("UnoGameService", () => {
     const mockGame = {
       id: "game-123",
       currentPlayerId: "Player1",
+      currentTurn: 0,
       topCard: { color: CardColor.RED, value: CardValue.SEVEN },
-      gameStates: [
-        { playerId: "Player1", player: { username: "Player1" } },
+      gameStates: [{ playerId: "Player1", player: { username: "Player1" } }],
+      scores: [
+        { playerId: "Player1", player: { username: "Player1" }, position: 0 },
+        { playerId: "Player2", player: { username: "Player2" }, position: 1 },
       ],
       gameMoves: [
         { player: { username: "Player1" }, description: "Played card" },
@@ -504,10 +661,10 @@ describe("UnoGameService", () => {
     describe("generateUnoDeck", () => {
       it("should generate correct number of cards", () => {
         const deck = (UnoGameService as any).generateUnoDeck();
-        
+
         // 108 cartas no total (4 cores × 19 cartas + 8 coringas)
         expect(deck).toHaveLength(108);
-        
+
         // Verificar se tem cartas de cada cor
         const colors = deck.map((card: any) => card.color);
         expect(colors).toContain("RED");
@@ -515,11 +672,11 @@ describe("UnoGameService", () => {
         expect(colors).toContain("GREEN");
         expect(colors).toContain("YELLOW");
         expect(colors).toContain("WILD");
-        
+
         // Verificar se tem cartas coringas
         const wildCards = deck.filter((card: any) => card.color === "WILD");
         expect(wildCards).toHaveLength(8);
-        
+
         // Verificar se tem cartas de cada valor
         const values = deck.map((card: any) => card.value);
         expect(values).toContain("ZERO");
@@ -540,12 +697,14 @@ describe("UnoGameService", () => {
           { id: "2", color: CardColor.BLUE, value: CardValue.TWO },
           { id: "3", color: CardColor.GREEN, value: CardValue.THREE },
         ];
-        
-        const shuffledDeck = (UnoGameService as any).shuffleDeck([...originalDeck]);
-        
+
+        const shuffledDeck = (UnoGameService as any).shuffleDeck([
+          ...originalDeck,
+        ]);
+
         expect(shuffledDeck).toHaveLength(3);
         expect(shuffledDeck.map((card: any) => card.id).sort()).toEqual(
-          originalDeck.map(card => card.id).sort()
+          originalDeck.map((card) => card.id).sort()
         );
       });
     });
@@ -562,13 +721,13 @@ describe("UnoGameService", () => {
           { id: "5", color: CardColor.RED, value: CardValue.FIVE },
           { id: "6", color: CardColor.BLUE, value: CardValue.SIX },
         ];
-        
+
         const result = (UnoGameService as any).distributeCardsRecursively(
           players,
           cardsPerPlayer,
           [...deck]
         );
-        
+
         expect(result.Player1).toHaveLength(3);
         expect(result.Player2).toHaveLength(3);
         expect(result.Player1[0]).toMatch(/^[A-Z]+ [A-Z_]+$/);
@@ -579,21 +738,31 @@ describe("UnoGameService", () => {
     describe("isValidCardPlay", () => {
       it("should validate card plays correctly", () => {
         const topCard = { color: CardColor.RED, value: CardValue.SEVEN };
-        
+
         // Carta válida - mesma cor
-        expect((UnoGameService as any).isValidCardPlay("RED EIGHT", topCard)).toBe(true);
-        
+        expect(
+          (UnoGameService as any).isValidCardPlay("RED EIGHT", topCard)
+        ).toBe(true);
+
         // Carta válida - mesmo valor
-        expect((UnoGameService as any).isValidCardPlay("BLUE SEVEN", topCard)).toBe(true);
-        
+        expect(
+          (UnoGameService as any).isValidCardPlay("BLUE SEVEN", topCard)
+        ).toBe(true);
+
         // Carta inválida
-        expect((UnoGameService as any).isValidCardPlay("BLUE EIGHT", topCard)).toBe(false);
-        
+        expect(
+          (UnoGameService as any).isValidCardPlay("BLUE EIGHT", topCard)
+        ).toBe(false);
+
         // Carta coringa sempre válida
-        expect((UnoGameService as any).isValidCardPlay("WILD WILD", topCard)).toBe(true);
-        
+        expect(
+          (UnoGameService as any).isValidCardPlay("WILD WILD", topCard)
+        ).toBe(true);
+
         // Sem carta do topo
-        expect((UnoGameService as any).isValidCardPlay("RED EIGHT", null)).toBe(true);
+        expect((UnoGameService as any).isValidCardPlay("RED EIGHT", null)).toBe(
+          true
+        );
       });
     });
   });

@@ -1,4 +1,9 @@
-import { validateGame, validateCard, validatePlayer, validateScore } from "../../utils/validation";
+import {
+  validateGame,
+  validateCard,
+  validatePlayer,
+  validateScore,
+} from "../../utils/validation";
 
 describe("Validation Utils", () => {
   describe("validateGame", () => {
@@ -22,29 +27,31 @@ describe("Validation Utils", () => {
 
       const result = validateGame(gameData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Título é obrigatório e deve ser uma string não vazia");
+      expect(result.errors).toContain(
+        "Nome/título é obrigatório e deve ser uma string não vazia"
+      );
     });
 
-    it("should reject game without status", () => {
+    it("should accept game without status (optional field)", () => {
       const gameData = {
         title: "UNO Game",
         maxPlayers: 4,
       };
 
       const result = validateGame(gameData);
-      expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Status é obrigatório e deve ser um dos valores: WAITING, ACTIVE, PAUSED, FINISHED, CANCELLED");
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toHaveLength(0);
     });
 
-    it("should reject game without maxPlayers", () => {
+    it("should accept game without maxPlayers (optional field)", () => {
       const gameData = {
         title: "UNO Game",
         status: "WAITING",
       };
 
       const result = validateGame(gameData);
-      expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Número máximo de jogadores é obrigatório e deve ser no mínimo 2");
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toHaveLength(0);
     });
 
     it("should reject invalid status", () => {
@@ -56,7 +63,9 @@ describe("Validation Utils", () => {
 
       const result = validateGame(gameData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Status é obrigatório e deve ser um dos valores: WAITING, ACTIVE, PAUSED, FINISHED, CANCELLED");
+      expect(result.errors).toContain(
+        "Status deve ser um dos valores: WAITING, ACTIVE, PAUSED, FINISHED, CANCELLED"
+      );
     });
 
     it("should reject invalid title type", () => {
@@ -68,7 +77,9 @@ describe("Validation Utils", () => {
 
       const result = validateGame(gameData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Título é obrigatório e deve ser uma string não vazia");
+      expect(result.errors).toContain(
+        "Nome/título é obrigatório e deve ser uma string não vazia"
+      );
     });
 
     it("should reject empty title", () => {
@@ -80,7 +91,9 @@ describe("Validation Utils", () => {
 
       const result = validateGame(gameData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Título é obrigatório e deve ser uma string não vazia");
+      expect(result.errors).toContain(
+        "Nome/título é obrigatório e deve ser uma string não vazia"
+      );
     });
 
     it("should reject invalid maxPlayers type", () => {
@@ -92,7 +105,9 @@ describe("Validation Utils", () => {
 
       const result = validateGame(gameData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Número máximo de jogadores é obrigatório e deve ser no mínimo 2");
+      expect(result.errors).toContain(
+        "Número máximo de jogadores deve ser entre 2 e 10"
+      );
     });
 
     it("should reject maxPlayers less than 2", () => {
@@ -104,7 +119,9 @@ describe("Validation Utils", () => {
 
       const result = validateGame(gameData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Número máximo de jogadores é obrigatório e deve ser no mínimo 2");
+      expect(result.errors).toContain(
+        "Número máximo de jogadores deve ser entre 2 e 10"
+      );
     });
   });
 
@@ -129,7 +146,9 @@ describe("Validation Utils", () => {
 
       const result = validateCard(cardData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Cor é obrigatória e deve ser um dos valores: RED, BLUE, GREEN, YELLOW, WILD");
+      expect(result.errors).toContain(
+        "Cor é obrigatória e deve ser um dos valores: RED, BLUE, GREEN, YELLOW, WILD"
+      );
     });
 
     it("should reject card without value", () => {
@@ -140,7 +159,9 @@ describe("Validation Utils", () => {
 
       const result = validateCard(cardData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Valor é obrigatório e deve ser um dos valores válidos: ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR");
+      expect(result.errors).toContain(
+        "Valor é obrigatório e deve ser um dos valores válidos: ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR"
+      );
     });
 
     it("should reject card without gameId", () => {
@@ -151,7 +172,9 @@ describe("Validation Utils", () => {
 
       const result = validateCard(cardData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("ID do jogo é obrigatório e deve ser uma string");
+      expect(result.errors).toContain(
+        "ID do jogo é obrigatório e deve ser uma string"
+      );
     });
 
     it("should reject invalid color", () => {
@@ -163,7 +186,9 @@ describe("Validation Utils", () => {
 
       const result = validateCard(cardData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Cor é obrigatória e deve ser um dos valores: RED, BLUE, GREEN, YELLOW, WILD");
+      expect(result.errors).toContain(
+        "Cor é obrigatória e deve ser um dos valores: RED, BLUE, GREEN, YELLOW, WILD"
+      );
     });
 
     it("should reject invalid value", () => {
@@ -175,7 +200,9 @@ describe("Validation Utils", () => {
 
       const result = validateCard(cardData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Valor é obrigatório e deve ser um dos valores válidos: ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR");
+      expect(result.errors).toContain(
+        "Valor é obrigatório e deve ser um dos valores válidos: ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR"
+      );
     });
 
     it("should reject invalid gameId type", () => {
@@ -187,7 +214,9 @@ describe("Validation Utils", () => {
 
       const result = validateCard(cardData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("ID do jogo é obrigatório e deve ser uma string");
+      expect(result.errors).toContain(
+        "ID do jogo é obrigatório e deve ser uma string"
+      );
     });
   });
 
@@ -212,7 +241,9 @@ describe("Validation Utils", () => {
 
       const result = validatePlayer(playerData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Nome é obrigatório e deve ser uma string não vazia");
+      expect(result.errors).toContain(
+        "Nome é obrigatório e deve ser uma string não vazia"
+      );
     });
 
     it("should reject player without age", () => {
@@ -234,7 +265,9 @@ describe("Validation Utils", () => {
 
       const result = validatePlayer(playerData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Email é obrigatório e deve ter um formato válido");
+      expect(result.errors).toContain(
+        "Email é obrigatório e deve ter um formato válido"
+      );
     });
 
     it("should reject empty name", () => {
@@ -246,7 +279,9 @@ describe("Validation Utils", () => {
 
       const result = validatePlayer(playerData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Nome é obrigatório e deve ser uma string não vazia");
+      expect(result.errors).toContain(
+        "Nome é obrigatório e deve ser uma string não vazia"
+      );
     });
 
     it("should reject invalid age type", () => {
@@ -282,7 +317,9 @@ describe("Validation Utils", () => {
 
       const result = validatePlayer(playerData);
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Email é obrigatório e deve ter um formato válido");
+      expect(result.errors).toContain(
+        "Email é obrigatório e deve ter um formato válido"
+      );
     });
   });
 
@@ -311,7 +348,9 @@ describe("Validation Utils", () => {
       const result = validateScore(scoreData);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("ID do jogador é obrigatório e deve ser uma string");
+      expect(result.errors).toContain(
+        "ID do jogador é obrigatório e deve ser uma string"
+      );
     });
 
     it("should reject score without gameId", () => {
@@ -324,7 +363,9 @@ describe("Validation Utils", () => {
       const result = validateScore(scoreData);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("ID do jogo é obrigatório e deve ser uma string");
+      expect(result.errors).toContain(
+        "ID do jogo é obrigatório e deve ser uma string"
+      );
     });
 
     it("should reject score without score value", () => {
@@ -337,7 +378,9 @@ describe("Validation Utils", () => {
       const result = validateScore(scoreData);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Pontuação é obrigatória e deve ser um número");
+      expect(result.errors).toContain(
+        "Pontuação é obrigatória e deve ser um número"
+      );
     });
 
     it("should reject score without position", () => {
@@ -350,7 +393,9 @@ describe("Validation Utils", () => {
       const result = validateScore(scoreData);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Posição é obrigatória e deve ser um número");
+      expect(result.errors).toContain(
+        "Posição é obrigatória e deve ser um número"
+      );
     });
 
     it("should reject invalid score type", () => {
@@ -364,7 +409,9 @@ describe("Validation Utils", () => {
       const result = validateScore(scoreData);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Pontuação é obrigatória e deve ser um número");
+      expect(result.errors).toContain(
+        "Pontuação é obrigatória e deve ser um número"
+      );
     });
 
     it("should reject invalid position type", () => {
@@ -378,7 +425,9 @@ describe("Validation Utils", () => {
       const result = validateScore(scoreData);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Posição é obrigatória e deve ser um número");
+      expect(result.errors).toContain(
+        "Posição é obrigatória e deve ser um número"
+      );
     });
 
     it("should reject negative score", () => {
@@ -392,7 +441,9 @@ describe("Validation Utils", () => {
       const result = validateScore(scoreData);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Pontuação deve ser um número não negativo");
+      expect(result.errors).toContain(
+        "Pontuação deve ser um número não negativo"
+      );
     });
 
     it("should reject negative position", () => {
@@ -406,7 +457,9 @@ describe("Validation Utils", () => {
       const result = validateScore(scoreData);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain("Posição deve ser um número não negativo");
+      expect(result.errors).toContain(
+        "Posição deve ser um número não negativo"
+      );
     });
   });
 });

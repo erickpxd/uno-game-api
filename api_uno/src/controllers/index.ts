@@ -5,3 +5,4 @@ export { CardController } from "./cardController";
 export { ScoreController } from "./scoreController";
 export { StatsController } from "./statsController";
 export { UnoGameController } from "./unoGameController";
+export { WebSocketController } from "./websocketController";

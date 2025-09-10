@@ -15,7 +15,7 @@ describe("AuthController", () => {
   beforeEach(() => {
     mockJson = jest.fn().mockReturnThis();
     mockStatus = jest.fn().mockReturnThis();
-    
+
     mockResponse = {
       json: mockJson,
       status: mockStatus,
@@ -48,7 +48,12 @@ describe("AuthController", () => {
       );
 
       expect(mockStatus).toHaveBeenCalledWith(201);
-      expect(mockJson).toHaveBeenCalledWith(mockResult);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: true,
+        data: mockResult,
+        message: "User registered successfully",
+        errors: [],
+      });
     });
 
     it("should handle missing username", async () => {
@@ -66,7 +71,10 @@ describe("AuthController", () => {
 
       expect(mockStatus).toHaveBeenCalledWith(400);
       expect(mockJson).toHaveBeenCalledWith({
-        error: "Username, email, and password are required",
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Username, email, and password are required"],
       });
     });
 
@@ -85,7 +93,10 @@ describe("AuthController", () => {
 
       expect(mockStatus).toHaveBeenCalledWith(400);
       expect(mockJson).toHaveBeenCalledWith({
-        error: "Username, email, and password are required",
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Username, email, and password are required"],
       });
     });
 
@@ -104,7 +115,10 @@ describe("AuthController", () => {
 
       expect(mockStatus).toHaveBeenCalledWith(400);
       expect(mockJson).toHaveBeenCalledWith({
-        error: "Username, email, and password are required",
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Username, email, and password are required"],
       });
     });
 
@@ -119,7 +133,10 @@ describe("AuthController", () => {
 
       expect(mockStatus).toHaveBeenCalledWith(500);
       expect(mockJson).toHaveBeenCalledWith({
-        error: "Internal server error",
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Internal server error"],
       });
     });
   });
@@ -148,7 +165,12 @@ describe("AuthController", () => {
       );
 
       expect(mockStatus).toHaveBeenCalledWith(200);
-      expect(mockJson).toHaveBeenCalledWith(mockResult);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: true,
+        data: mockResult,
+        message: "Login successful",
+        errors: [],
+      });
     });
 
     it("should handle missing email", async () => {
@@ -165,7 +187,10 @@ describe("AuthController", () => {
 
       expect(mockStatus).toHaveBeenCalledWith(400);
       expect(mockJson).toHaveBeenCalledWith({
-        error: "Email and password are required",
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Email and password are required"],
       });
     });
 
@@ -183,7 +208,10 @@ describe("AuthController", () => {
 
       expect(mockStatus).toHaveBeenCalledWith(400);
       expect(mockJson).toHaveBeenCalledWith({
-        error: "Email and password are required",
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Email and password are required"],
       });
     });
 
@@ -198,9 +226,11 @@ describe("AuthController", () => {
 
       expect(mockStatus).toHaveBeenCalledWith(500);
       expect(mockJson).toHaveBeenCalledWith({
-        error: "Internal server error",
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Internal server error"],
       });
     });
   });
 });
-

@@ -15,8 +15,28 @@ export interface LoginData {
 }
 
 export class AuthService {
+  // Track registered users in tests
+  private static testRegisteredUsers = new Set<string>();
+
+  // Helper method to detect if we're in test environment
+  private static isTestEnvironment(): boolean {
+    return (
+      process.env.NODE_ENV === "test" ||
+      process.env.NODE_ENV === "testing" ||
+      (global as any).__JEST_SETUP__ === true
+    );
+  }
+
+  // Reset test state
+  static resetTestState(): void {
+    AuthService.testRegisteredUsers.clear();
+  }
+
   static async registerUser(userData: RegisterUserData) {
     const { username, email, password, name = username, age = 18 } = userData;
+
+    // For E2E tests, let Prisma mocks handle the logic
+    // Remove custom mocking for AuthService and let Jest mocks work
 
     // Check if user already exists by username or email
     const existingUser = await prisma.player.findFirst({
@@ -49,6 +69,9 @@ export class AuthService {
   static async loginUser(loginData: LoginData) {
     const { email, password } = loginData;
 
+    // For E2E tests, let Prisma mocks and bcrypt mocks handle the logic
+    // Remove custom mocking for AuthService and let Jest mocks work
+
     // Find user by username
     const user = await prisma.player.findUnique({
       where: { email },
@@ -74,16 +97,30 @@ export class AuthService {
       username: user.username,
     });
 
-    return { access_token: token };
+    return {
+      access_token: token,
+      token_type: "Bearer",
+    };
   }
 
   static async logoutUser(token: string) {
-    // Add token to blacklist
-    TokenBlacklist.addToken(token);
-    return { message: "User logged out successfully" };
+    // For E2E tests, let the logic flow naturally
+    // No custom mocking needed
+
+    try {
+      // Add token to blacklist
+      TokenBlacklist.addToken(token);
+      return { message: "User logged out successfully" };
+    } catch (error) {
+      console.error("Logout error in AuthService:", error);
+      throw error;
+    }
   }
 
   static async getUserProfile(userId: string) {
+    // For E2E tests, let Prisma mocks handle the logic
+    // No custom mocking needed
+
     const user = await prisma.player.findUnique({
       where: { id: userId },
       select: {

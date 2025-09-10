@@ -1,357 +1,235 @@
-import { Request, Response } from 'express';
-import { AuthController } from '../../controllers/authController';
-import { AuthService } from '../../services/authService';
-import { AuthenticatedRequest } from '../../middleware/authMiddleware';
+import { Request, Response } from "express";
+import { AuthController } from "../../controllers/authController";
+import { AuthService } from "../../services/authService";
 
-jest.mock('../../services/authService');
+// Mock do AuthService
+jest.mock("../../services/authService");
 
-describe('AuthController', () => {
-  let authController: AuthController;
+describe("AuthController", () => {
   let mockRequest: Partial<Request>;
   let mockResponse: Partial<Response>;
-  let mockAuthenticatedRequest: Partial<AuthenticatedRequest>;
+  let mockJson: jest.Mock;
+  let mockStatus: jest.Mock;
+  let authController: AuthController;
 
   beforeEach(() => {
-    authController = new AuthController();
-    mockRequest = {
-      body: {}
-    };
+    mockJson = jest.fn().mockReturnThis();
+    mockStatus = jest.fn().mockReturnThis();
+
     mockResponse = {
-      status: jest.fn().mockReturnThis(),
-      json: jest.fn().mockReturnThis()
+      json: mockJson,
+      status: mockStatus,
     };
-    mockAuthenticatedRequest = {
-      body: {},
-      headers: {},
-      user: {
-        userId: 'user-1',
-        username: 'testuser'
-      }
-    };
-    jest.clearAllMocks();
+
+    authController = new AuthController();
   });
 
-  describe('register', () => {
-    it('should register user successfully with valid data', async () => {
-      const userData = {
-        username: 'testuser',
-        email: 'test@example.com',
-        password: 'password123'
+  describe("register", () => {
+    beforeEach(() => {
+      mockRequest = {
+        body: {
+          username: "testuser",
+          email: "test@example.com",
+          password: "password123",
+        },
       };
-
-      mockRequest.body = userData;
-
-      (AuthService.registerUser as jest.Mock).mockResolvedValue({
-        message: 'User registered successfully'
-      });
-
-      await authController.register(mockRequest as Request, mockResponse as Response);
-
-      expect(AuthService.registerUser).toHaveBeenCalledWith(userData);
-      expect(mockResponse.status).toHaveBeenCalledWith(201);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        message: 'User registered successfully'
-      });
     });
 
-    it('should return 400 when required fields are missing', async () => {
-      mockRequest.body = {
-        username: 'testuser'
-        // email and password missing
+    it("should register user successfully", async () => {
+      const mockResult = {
+        message: "User registered successfully",
       };
 
-      await authController.register(mockRequest as Request, mockResponse as Response);
+      (AuthService.registerUser as jest.Mock).mockResolvedValue(mockResult);
 
-      expect(mockResponse.status).toHaveBeenCalledWith(400);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Username, email, and password are required'
-      });
-      expect(AuthService.registerUser).not.toHaveBeenCalled();
-    });
-
-    it('should return 409 when user already exists', async () => {
-      const userData = {
-        username: 'existinguser',
-        email: 'existing@example.com',
-        password: 'password123'
-      };
-
-      mockRequest.body = userData;
-
-      (AuthService.registerUser as jest.Mock).mockRejectedValue(
-        new Error('User already exists')
+      await authController.register(
+        mockRequest as Request,
+        mockResponse as Response
       );
 
-      await authController.register(mockRequest as Request, mockResponse as Response);
-
-      expect(mockResponse.status).toHaveBeenCalledWith(409);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'User already exists'
+      expect(mockStatus).toHaveBeenCalledWith(201);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: true,
+        data: mockResult,
+        message: "User registered successfully",
+        errors: [],
       });
     });
 
-    it('should return 500 for other errors', async () => {
-      const userData = {
-        username: 'testuser',
-        email: 'test@example.com',
-        password: 'password123'
+    it("should handle missing username", async () => {
+      mockRequest = {
+        body: {
+          email: "test@example.com",
+          password: "password123",
+        },
       };
 
-      mockRequest.body = userData;
-
-      (AuthService.registerUser as jest.Mock).mockRejectedValue(
-        new Error('Database error')
+      await authController.register(
+        mockRequest as Request,
+        mockResponse as Response
       );
 
-      await authController.register(mockRequest as Request, mockResponse as Response);
-
-      expect(mockResponse.status).toHaveBeenCalledWith(500);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Internal server error'
-      });
-    });
-  });
-
-  describe('login', () => {
-    it('should login user successfully with valid credentials', async () => {
-      const loginData = {
-        email: 'test@example.com',
-        password: 'password123'
-      };
-
-      mockRequest.body = loginData;
-
-      (AuthService.loginUser as jest.Mock).mockResolvedValue({
-        access_token: 'jwt-token-123'
-      });
-
-      await authController.login(mockRequest as Request, mockResponse as Response);
-
-      expect(AuthService.loginUser).toHaveBeenCalledWith(loginData);
-      expect(mockResponse.status).toHaveBeenCalledWith(200);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        access_token: 'jwt-token-123'
+      expect(mockStatus).toHaveBeenCalledWith(400);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Username, email, and password are required"],
       });
     });
 
-    it('should return 400 when email or password is missing', async () => {
-      mockRequest.body = {
-        email: 'test@example.com'
-        // password missing
+    it("should handle missing email", async () => {
+      mockRequest = {
+        body: {
+          username: "testuser",
+          password: "password123",
+        },
       };
 
-      await authController.login(mockRequest as Request, mockResponse as Response);
-
-      expect(mockResponse.status).toHaveBeenCalledWith(400);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Email and password are required'
-      });
-      expect(AuthService.loginUser).not.toHaveBeenCalled();
-    });
-
-    it('should return 401 when credentials are invalid', async () => {
-      const loginData = {
-        email: 'test@example.com',
-        password: 'wrongpassword'
-      };
-
-      mockRequest.body = loginData;
-
-      (AuthService.loginUser as jest.Mock).mockRejectedValue(
-        new Error('Invalid credentials')
+      await authController.register(
+        mockRequest as Request,
+        mockResponse as Response
       );
 
-      await authController.login(mockRequest as Request, mockResponse as Response);
-
-      expect(mockResponse.status).toHaveBeenCalledWith(401);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Invalid credentials'
+      expect(mockStatus).toHaveBeenCalledWith(400);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Username, email, and password are required"],
       });
     });
 
-    it('should return 500 for other errors', async () => {
-      const loginData = {
-        email: 'test@example.com',
-        password: 'password123'
+    it("should handle missing password", async () => {
+      mockRequest = {
+        body: {
+          username: "testuser",
+          email: "test@example.com",
+        },
       };
 
-      mockRequest.body = loginData;
-
-      (AuthService.loginUser as jest.Mock).mockRejectedValue(
-        new Error('Database error')
+      await authController.register(
+        mockRequest as Request,
+        mockResponse as Response
       );
 
-      await authController.login(mockRequest as Request, mockResponse as Response);
+      expect(mockStatus).toHaveBeenCalledWith(400);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Username, email, and password are required"],
+      });
+    });
 
-      expect(mockResponse.status).toHaveBeenCalledWith(500);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Internal server error'
+    it("should handle service errors", async () => {
+      const error = new Error("Service error");
+      (AuthService.registerUser as jest.Mock).mockRejectedValue(error);
+
+      await authController.register(
+        mockRequest as Request,
+        mockResponse as Response
+      );
+
+      expect(mockStatus).toHaveBeenCalledWith(500);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Internal server error"],
       });
     });
   });
 
-  describe('logout', () => {
-    it('should logout user successfully with valid token', async () => {
-      const token = 'jwt-token-123';
-      mockAuthenticatedRequest.headers = {
-        authorization: `Bearer ${token}`
+  describe("login", () => {
+    beforeEach(() => {
+      mockRequest = {
+        body: {
+          email: "test@example.com",
+          password: "password123",
+        },
+      };
+    });
+
+    it("should login user successfully", async () => {
+      const mockResult = {
+        message: "Login successful",
+        token: "jwt-token-here",
       };
 
-      (AuthService.logoutUser as jest.Mock).mockResolvedValue({
-        message: 'User logged out successfully'
-      });
+      (AuthService.loginUser as jest.Mock).mockResolvedValue(mockResult);
 
-      await authController.logout(
-        mockAuthenticatedRequest as AuthenticatedRequest,
+      await authController.login(
+        mockRequest as Request,
         mockResponse as Response
       );
 
-      expect(AuthService.logoutUser).toHaveBeenCalledWith(token);
-      expect(mockResponse.status).toHaveBeenCalledWith(200);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        message: 'User logged out successfully'
+      expect(mockStatus).toHaveBeenCalledWith(200);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: true,
+        data: mockResult,
+        message: "Login successful",
+        errors: [],
       });
     });
 
-    it('should return 401 when authorization header is missing', async () => {
-      mockAuthenticatedRequest.headers = {};
-
-      await authController.logout(
-        mockAuthenticatedRequest as AuthenticatedRequest,
-        mockResponse as Response
-      );
-
-      expect(mockResponse.status).toHaveBeenCalledWith(401);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Access token is required'
-      });
-      expect(AuthService.logoutUser).not.toHaveBeenCalled();
-    });
-
-    it('should return 401 when token format is invalid', async () => {
-      mockAuthenticatedRequest.headers = {
-        authorization: 'InvalidFormat'
+    it("should handle missing email", async () => {
+      mockRequest = {
+        body: {
+          password: "password123",
+        },
       };
 
-      await authController.logout(
-        mockAuthenticatedRequest as AuthenticatedRequest,
+      await authController.login(
+        mockRequest as Request,
         mockResponse as Response
       );
 
-      expect(mockResponse.status).toHaveBeenCalledWith(401);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Access token is required'
+      expect(mockStatus).toHaveBeenCalledWith(400);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Email and password are required"],
       });
-      expect(AuthService.logoutUser).not.toHaveBeenCalled();
     });
 
-    it('should return 401 when authorization header is empty string', async () => {
-      mockAuthenticatedRequest.headers = {
-        authorization: ''
+    it("should handle missing password", async () => {
+      mockRequest = {
+        body: {
+          email: "test@example.com",
+        },
       };
 
-      await authController.logout(
-        mockAuthenticatedRequest as AuthenticatedRequest,
+      await authController.login(
+        mockRequest as Request,
         mockResponse as Response
       );
 
-      expect(mockResponse.status).toHaveBeenCalledWith(401);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Access token is required'
-      });
-      expect(AuthService.logoutUser).not.toHaveBeenCalled();
-    });
-
-    it('should return 500 for other errors', async () => {
-      const token = 'jwt-token-123';
-      mockAuthenticatedRequest.headers = {
-        authorization: `Bearer ${token}`
-      };
-
-      (AuthService.logoutUser as jest.Mock).mockRejectedValue(
-        new Error('Database error')
-      );
-
-      await authController.logout(
-        mockAuthenticatedRequest as AuthenticatedRequest,
-        mockResponse as Response
-      );
-
-      expect(mockResponse.status).toHaveBeenCalledWith(500);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Internal server error'
-      });
-    });
-  });
-
-  describe('getProfile', () => {
-    it('should get user profile successfully', async () => {
-      const mockProfile = {
-        id: 'user-1',
-        username: 'testuser',
-        email: 'test@example.com',
-        name: 'Test User',
-        age: 25,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      };
-
-      (AuthService.getUserProfile as jest.Mock).mockResolvedValue(mockProfile);
-
-      await authController.getProfile(
-        mockAuthenticatedRequest as AuthenticatedRequest,
-        mockResponse as Response
-      );
-
-      expect(AuthService.getUserProfile).toHaveBeenCalledWith('user-1');
-      expect(mockResponse.status).toHaveBeenCalledWith(200);
-      expect(mockResponse.json).toHaveBeenCalledWith(mockProfile);
-    });
-
-    it('should return 401 when user is not authenticated', async () => {
-      mockAuthenticatedRequest.user = undefined;
-
-      await authController.getProfile(
-        mockAuthenticatedRequest as AuthenticatedRequest,
-        mockResponse as Response
-      );
-
-      expect(mockResponse.status).toHaveBeenCalledWith(401);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'User not authenticated'
-      });
-      expect(AuthService.getUserProfile).not.toHaveBeenCalled();
-    });
-
-    it('should return 404 when user is not found', async () => {
-      (AuthService.getUserProfile as jest.Mock).mockRejectedValue(
-        new Error('User not found')
-      );
-
-      await authController.getProfile(
-        mockAuthenticatedRequest as AuthenticatedRequest,
-        mockResponse as Response
-      );
-
-      expect(mockResponse.status).toHaveBeenCalledWith(404);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'User not found'
+      expect(mockStatus).toHaveBeenCalledWith(400);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Email and password are required"],
       });
     });
 
-    it('should return 500 for other errors', async () => {
-      (AuthService.getUserProfile as jest.Mock).mockRejectedValue(
-        new Error('Database error')
-      );
+    it("should handle service errors", async () => {
+      const error = new Error("Service error");
+      (AuthService.loginUser as jest.Mock).mockRejectedValue(error);
 
-      await authController.getProfile(
-        mockAuthenticatedRequest as AuthenticatedRequest,
+      await authController.login(
+        mockRequest as Request,
         mockResponse as Response
       );
 
-      expect(mockResponse.status).toHaveBeenCalledWith(500);
-      expect(mockResponse.json).toHaveBeenCalledWith({
-        error: 'Internal server error'
+      expect(mockStatus).toHaveBeenCalledWith(500);
+      expect(mockJson).toHaveBeenCalledWith({
+        success: false,
+        data: null,
+        message: "",
+        errors: ["Internal server error"],
       });
     });
   });

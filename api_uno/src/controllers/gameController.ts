@@ -21,18 +21,25 @@ export class GameController {
         `${playerId}`
       );
 
-      res.status(200).json({
-        success: true,
-        message: "Jogador adicionado ao jogo com sucesso",
-        data: result,
-      });
+      res
+        .status(200)
+        .json(
+          formatResponse(true, result, "Jogador adicionado ao jogo com sucesso")
+        );
     } catch (error) {
-      res.status(400).json({
-        success: false,
-        message:
-          error instanceof Error ? error.message : "Erro ao juntar-se ao jogo",
-        data: null,
-      });
+      if (error instanceof Error && error.message.includes("not found")) {
+        res.status(404).json(formatResponse(false, null, "", [error.message]));
+      } else {
+        res
+          .status(400)
+          .json(
+            formatResponse(false, null, "", [
+              error instanceof Error
+                ? error.message
+                : "Erro ao juntar-se ao jogo",
+            ])
+          );
+      }
     }
   };
 
@@ -310,6 +317,48 @@ export class GameController {
         .status(201)
         .json(formatResponse(true, game, "Jogo criado com sucesso"));
     } catch (error: any) {
+      // Handle specific GameService errors
+      if (error.message.includes("Game title is required")) {
+        res
+          .status(400)
+          .json(
+            formatResponse(false, null, "Título do jogo é obrigatório", [
+              error.message,
+            ])
+          );
+      } else if (error.message.includes("Game title too long")) {
+        res
+          .status(400)
+          .json(
+            formatResponse(false, null, "Título do jogo muito longo", [
+              error.message,
+            ])
+          );
+      } else if (error.message.includes("Invalid maxPlayers")) {
+        res
+          .status(400)
+          .json(
+            formatResponse(false, null, "Número máximo de jogadores inválido", [
+              error.message,
+            ])
+          );
+      } else {
+        res
+          .status(500)
+          .json(
+            formatResponse(false, null, "Erro interno do servidor", [
+              error.message,
+            ])
+          );
+      }
+    }
+  };
+
+  getAll = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const games = await this.gameService.getAllGames();
+      res.status(200).json(formatResponse(true, games, "Jogos encontrados"));
+    } catch (error: any) {
       res
         .status(500)
         .json(
@@ -332,15 +381,22 @@ export class GameController {
         return;
       }
 
-      res.json(formatResponse(true, game, "Jogo encontrado"));
+      res.status(200).json(formatResponse(true, game, "Jogo encontrado"));
     } catch (error: any) {
-      res
-        .status(500)
-        .json(
-          formatResponse(false, null, "Erro interno do servidor", [
-            error.message,
-          ])
-        );
+      // Handle specific GameService errors
+      if (error.message.includes("Game not found")) {
+        res
+          .status(404)
+          .json(formatResponse(false, null, "Jogo não encontrado"));
+      } else {
+        res
+          .status(500)
+          .json(
+            formatResponse(false, null, "Erro interno do servidor", [
+              error.message,
+            ])
+          );
+      }
     }
   };
 
@@ -359,21 +415,28 @@ export class GameController {
       }
 
       const game = await this.gameService.updateGame(`${id}`, req.body);
-      res.json(formatResponse(true, game, "Jogo atualizado com sucesso"));
+      res
+        .status(200)
+        .json(formatResponse(true, game, "Jogo atualizado com sucesso"));
     } catch (error: any) {
-      if (error.code === "P2025") {
+      // Handle specific GameService errors
+      if (error.message.includes("Game not found")) {
         res
           .status(404)
           .json(formatResponse(false, null, "Jogo não encontrado"));
-        return;
+      } else if (error.code === "P2025") {
+        res
+          .status(404)
+          .json(formatResponse(false, null, "Jogo não encontrado"));
+      } else {
+        res
+          .status(500)
+          .json(
+            formatResponse(false, null, "Erro interno do servidor", [
+              error.message,
+            ])
+          );
       }
-      res
-        .status(500)
-        .json(
-          formatResponse(false, null, "Erro interno do servidor", [
-            error.message,
-          ])
-        );
     }
   };
 
@@ -381,21 +444,28 @@ export class GameController {
     try {
       const { id } = req.params;
       await this.gameService.deleteGame(`${id}`);
-      res.json(formatResponse(true, null, "Jogo excluído com sucesso"));
+      res
+        .status(200)
+        .json(formatResponse(true, null, "Jogo excluído com sucesso"));
     } catch (error: any) {
-      if (error.code === "P2025") {
+      // Handle specific GameService errors
+      if (error.message.includes("Game not found")) {
         res
           .status(404)
           .json(formatResponse(false, null, "Jogo não encontrado"));
-        return;
+      } else if (error.code === "P2025") {
+        res
+          .status(404)
+          .json(formatResponse(false, null, "Jogo não encontrado"));
+      } else {
+        res
+          .status(500)
+          .json(
+            formatResponse(false, null, "Erro interno do servidor", [
+              error.message,
+            ])
+          );
       }
-      res
-        .status(500)
-        .json(
-          formatResponse(false, null, "Erro interno do servidor", [
-            error.message,
-          ])
-        );
     }
   };
 }

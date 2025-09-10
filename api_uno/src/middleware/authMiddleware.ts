@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { AuthUtils, TokenBlacklist } from "../utils/auth";
+import { formatResponse } from "../utils/response";
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -19,13 +20,17 @@ export const authenticateToken = (
   console.log(">>>>>>>>>>>>>>", token);
 
   if (!token) {
-    res.status(401).json({ error: "Access token required" });
+    res
+      .status(401)
+      .json(formatResponse(false, null, "", ["Access token required"]));
     return;
   }
 
   // Check if token is blacklisted
   if (TokenBlacklist.isTokenBlacklisted(token)) {
-    res.status(401).json({ error: "Token has been invalidated" });
+    res
+      .status(401)
+      .json(formatResponse(false, null, "", ["Token has been invalidated"]));
     return;
   }
 
@@ -34,7 +39,9 @@ export const authenticateToken = (
     req.user = decoded;
     next();
   } catch (error) {
-    res.status(403).json({ error: "Invalid or expired token" });
+    res
+      .status(403)
+      .json(formatResponse(false, null, "", ["Invalid or expired token"]));
     return;
   }
 };

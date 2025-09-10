@@ -420,6 +420,7 @@ describe('GameService', () => {
         email: 'player1@example.com',
         username: 'player1',
         password: 'hashedPassword',
+        userId: null,
         createdAt: new Date(),
         updatedAt: new Date()
       };

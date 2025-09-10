@@ -1,14 +1,58 @@
-import { AuthUtils, TokenBlacklist } from '../../utils/auth';
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcrypt';
+import { TokenBlacklist, AuthUtils } from '../../utils/auth';
 
-// Mock do jwt
+// Mock bcrypt and jsonwebtoken
+jest.mock('bcrypt');
 jest.mock('jsonwebtoken');
+
+import * as bcrypt from 'bcrypt';
+import * as jwt from 'jsonwebtoken';
+
+const mockBcrypt = bcrypt as jest.Mocked<typeof bcrypt>;
 const mockJwt = jwt as jest.Mocked<typeof jwt>;
 
-// Mock do bcrypt
-jest.mock('bcrypt');
-const mockBcrypt = bcrypt as jest.Mocked<typeof bcrypt>;
+describe('TokenBlacklist', () => {
+  beforeEach(() => {
+    // Clear the blacklist before each test
+    (TokenBlacklist as any).blacklistedTokens = new Set();
+  });
+
+  describe('addToken', () => {
+    it('deve adicionar token à blacklist', () => {
+      const token = 'test.jwt.token';
+      TokenBlacklist.addToken(token);
+      expect(TokenBlacklist.isTokenBlacklisted(token)).toBe(true);
+    });
+
+    it('deve permitir adicionar múltiplos tokens', () => {
+      const token1 = 'test1.jwt.token';
+      const token2 = 'test2.jwt.token';
+      TokenBlacklist.addToken(token1);
+      TokenBlacklist.addToken(token2);
+      expect(TokenBlacklist.isTokenBlacklisted(token1)).toBe(true);
+      expect(TokenBlacklist.isTokenBlacklisted(token2)).toBe(true);
+    });
+  });
+
+  describe('isTokenBlacklisted', () => {
+    it('deve retornar true para token na blacklist', () => {
+      const token = 'blacklisted.jwt.token';
+      TokenBlacklist.addToken(token);
+      const result = TokenBlacklist.isTokenBlacklisted(token);
+      expect(result).toBe(true);
+    });
+
+    it('deve retornar false para token não na blacklist', () => {
+      const token = 'not.blacklisted.token';
+      const result = TokenBlacklist.isTokenBlacklisted(token);
+      expect(result).toBe(false);
+    });
+
+    it('deve retornar false para string vazia', () => {
+      const result = TokenBlacklist.isTokenBlacklisted('');
+      expect(result).toBe(false);
+    });
+  });
+});
 
 describe('AuthUtils', () => {
   beforeEach(() => {
@@ -19,8 +63,7 @@ describe('AuthUtils', () => {
     it('deve fazer hash da senha corretamente', async () => {
       const password = 'minhasenha123';
       const hashedPassword = 'hashedpassword123';
-      
-      (mockBcrypt.hash as jest.MockedFunction<any>).mockResolvedValue(hashedPassword);
+      mockBcrypt.hash.mockResolvedValue(hashedPassword as never);
 
       const result = await AuthUtils.hashPassword(password);
 
@@ -31,8 +74,7 @@ describe('AuthUtils', () => {
     it('deve propagar erro se hash falhar', async () => {
       const password = 'minhasenha123';
       const error = new Error('Bcrypt error');
-      
-      (mockBcrypt.hash as jest.MockedFunction<any>).mockRejectedValue(error);
+      (mockBcrypt.hash as jest.Mock).mockRejectedValue(error);
 
       await expect(AuthUtils.hashPassword(password)).rejects.toThrow('Bcrypt error');
     });
@@ -42,8 +84,7 @@ describe('AuthUtils', () => {
     it('deve comparar senhas corretamente quando são iguais', async () => {
       const password = 'minhasenha123';
       const hashedPassword = 'hashedpassword123';
-      
-      (mockBcrypt.compare as jest.MockedFunction<any>).mockResolvedValue(true);
+      mockBcrypt.compare.mockResolvedValue(true as never);
 
       const result = await AuthUtils.comparePassword(password, hashedPassword);
 
@@ -54,8 +95,7 @@ describe('AuthUtils', () => {
     it('deve retornar false quando senhas são diferentes', async () => {
       const password = 'minhasenha123';
       const hashedPassword = 'hashedpassword123';
-      
-      (mockBcrypt.compare as jest.MockedFunction<any>).mockResolvedValue(false);
+      mockBcrypt.compare.mockResolvedValue(false as never);
 
       const result = await AuthUtils.comparePassword(password, hashedPassword);
 
@@ -67,8 +107,7 @@ describe('AuthUtils', () => {
       const password = 'minhasenha123';
       const hashedPassword = 'hashedpassword123';
       const error = new Error('Bcrypt compare error');
-      
-      (mockBcrypt.compare as jest.MockedFunction<any>).mockRejectedValue(error);
+      (mockBcrypt.compare as jest.Mock).mockRejectedValue(error);
 
       await expect(AuthUtils.comparePassword(password, hashedPassword)).rejects.toThrow('Bcrypt compare error');
     });
@@ -78,13 +117,12 @@ describe('AuthUtils', () => {
     it('deve gerar token JWT corretamente', () => {
       const payload = { userId: '123', username: 'testuser' };
       const token = 'generated.jwt.token';
-      
       mockJwt.sign.mockReturnValue(token as never);
 
       const result = AuthUtils.generateToken(payload);
 
       expect(mockJwt.sign).toHaveBeenCalledWith(
-        payload, 
+        payload,
         process.env.JWT_SECRET || 'your-secret-key',
         { expiresIn: '24h' }
       );
@@ -95,9 +133,8 @@ describe('AuthUtils', () => {
   describe('verifyToken', () => {
     it('deve verificar token JWT corretamente', () => {
       const token = 'valid.jwt.token';
-      const payload = { userId: '123', username: 'testuser' };
-      
-      mockJwt.verify.mockReturnValue(payload as never);
+      const decoded = { userId: '123', username: 'testuser' };
+      mockJwt.verify.mockReturnValue(decoded as never);
 
       const result = AuthUtils.verifyToken(token);
 
@@ -105,13 +142,12 @@ describe('AuthUtils', () => {
         token,
         process.env.JWT_SECRET || 'your-secret-key'
       );
-      expect(result).toEqual(payload);
+      expect(result).toEqual(decoded);
     });
 
     it('deve propagar erro se token for inválido', () => {
       const token = 'invalid.jwt.token';
       const error = new Error('Invalid token');
-      
       mockJwt.verify.mockImplementation(() => {
         throw error;
       });
@@ -120,56 +156,3 @@ describe('AuthUtils', () => {
     });
   });
 });
-
-describe('TokenBlacklist', () => {
-  beforeEach(() => {
-    // Limpar blacklist antes de cada teste
-    (TokenBlacklist as any).blacklistedTokens.clear();
-  });
-
-  describe('addToken', () => {
-    it('deve adicionar token à blacklist', () => {
-      const token = 'test.token.123';
-
-      TokenBlacklist.addToken(token);
-
-      expect(TokenBlacklist.isTokenBlacklisted(token)).toBe(true);
-    });
-
-    it('deve permitir adicionar múltiplos tokens', () => {
-      const token1 = 'test.token.1';
-      const token2 = 'test.token.2';
-
-      TokenBlacklist.addToken(token1);
-      TokenBlacklist.addToken(token2);
-
-      expect(TokenBlacklist.isTokenBlacklisted(token1)).toBe(true);
-      expect(TokenBlacklist.isTokenBlacklisted(token2)).toBe(true);
-    });
-  });
-
-  describe('isTokenBlacklisted', () => {
-    it('deve retornar true para token na blacklist', () => {
-      const token = 'blacklisted.token.123';
-      TokenBlacklist.addToken(token);
-
-      const result = TokenBlacklist.isTokenBlacklisted(token);
-
-      expect(result).toBe(true);
-    });
-
-    it('deve retornar false para token não na blacklist', () => {
-      const token = 'valid.token.123';
-
-      const result = TokenBlacklist.isTokenBlacklisted(token);
-
-      expect(result).toBe(false);
-    });
-
-    it('deve retornar false para string vazia', () => {
-      const result = TokenBlacklist.isTokenBlacklisted('');
-
-      expect(result).toBe(false);
-    });
-  });
-}); 

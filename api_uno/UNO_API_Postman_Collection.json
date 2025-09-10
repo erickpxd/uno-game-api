@@ -1,9 +1,10 @@
 {
 	"info": {
-		"_postman_id": "uno-api-collection-2025",
-		"name": "🎮 UNO API - Collection Completa",
-		"description": "Collection completa da API do jogo UNO com todos os endpoints testados e funcionais. Criado em Janeiro 2025.",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+		"_postman_id": "0959572d-929d-4c77-94a4-e86586e7d7a3",
+		"name": "🎮 UNO API - Collection Completa (CORRIGIDA)",
+		"description": "Collection completa da API do jogo UNO com todos os endpoints testados e funcionais. CORRIGIDA para funcionar com a API atual.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "39602401"
 	},
 	"item": [
 		{
@@ -43,7 +44,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"username\": \"meu_usuario\",\n  \"email\": \"meu_email@teste.com\",\n  \"password\": \"minha_senha123\"\n}"
+							"raw": "{\n  \"username\": \"meu_usuario\",\n  \"email\": \"meu_email@teste.com\",\n  \"password\": \"minha_senha123\",\n  \"name\": \"Meu Nome\",\n  \"age\": 25\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/auth/register",
@@ -67,9 +68,22 @@
 							"script": {
 								"exec": [
 									"// Pega o token automaticamente e salva nas variáveis",
-									"if (pm.response.json().access_token) {",
-									"    pm.environment.set('auth_token', pm.response.json().access_token);",
-									"    console.log('Token salvo automaticamente!');",
+									"if (pm.response.code === 200) {",
+									"    const responseData = pm.response.json();",
+									"    if (responseData.access_token) {",
+									"        pm.environment.set('auth_token', responseData.access_token);",
+									"        console.log('✅ Token salvo automaticamente!');",
+									"        ",
+									"        // Decodificar o token para extrair o userId",
+									"        const tokenParts = responseData.access_token.split('.');",
+									"        if (tokenParts.length === 3) {",
+									"            const payload = JSON.parse(atob(tokenParts[1]));",
+									"            if (payload.userId) {",
+									"                pm.environment.set('player_id', payload.userId);",
+									"                console.log('✅ Player ID salvo automaticamente:', payload.userId);",
+									"            }",
+									"        }",
+									"    }",
 									"}"
 								],
 								"type": "text/javascript"
@@ -213,6 +227,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"url": {
@@ -257,6 +275,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"body": {
@@ -284,6 +306,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"url": {
@@ -308,6 +334,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"body": {
@@ -337,6 +367,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"url": {
@@ -362,6 +396,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"body": {
@@ -391,6 +429,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"url": {
@@ -416,6 +458,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"url": {
@@ -441,6 +487,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"url": {
@@ -466,6 +516,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"body": {
@@ -495,11 +549,15 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"winnerId\": \"{{player_id}}\"\n}"
+							"raw": "{}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/games/{{game_id}}/end",
@@ -544,6 +602,10 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"url": {
@@ -571,11 +633,15 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"playerId\": \"{{player_id}}\"\n}"
+							"raw": "{}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/games/{{game_id}}/draw-card",
@@ -600,11 +666,15 @@
 							{
 								"key": "Content-Type",
 								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"playerId\": \"{{player_id}}\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"RED\"\n}"
+							"raw": "{\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"RED\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/games/{{game_id}}/play-card",
@@ -616,6 +686,304 @@
 								"games",
 								"{{game_id}}",
 								"play-card"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🎯 Jogo UNO",
+			"item": [
+				{
+					"name": "🚪 Entrar no Jogo UNO",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"playerId\": \"{{player_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/join",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"join"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "🃏 Distribuir Cartas",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"players\": [\"player1\", \"player2\", \"player3\", \"player4\"],\n  \"cardsPerPlayer\": 7\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/deal-cards",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"deal-cards"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "📇 Comprar Carta (UNO)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"player\": \"player1\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/draw-card",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"draw-card"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "🎯 Jogar Carta (UNO)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"player\": \"player1\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"RED\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/play-card",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"play-card"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "🔊 Dizer UNO",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"player\": \"player1\",\n  \"action\": \"say_uno\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/say-uno",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"say-uno"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "⚔️ Desafiar Jogador",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"challenger\": \"player2\",\n  \"challengedPlayer\": \"player1\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/challenge",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"challenge"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "⏭️ Finalizar Turno",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"player\": \"player1\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/end-turn",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"end-turn"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "🎮 Ação Combinada (Jogar/Comprar)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"player\": \"player1\",\n  \"action\": \"play_card\",\n  \"cardId\": \"{{card_id}}\",\n  \"chosenColor\": \"BLUE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/player-action",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"player-action"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "🏆 Ver Pontuações UNO",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/uno/{{game_id}}/scores",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"uno",
+								"{{game_id}}",
+								"scores"
 							]
 						}
 					},
@@ -671,4 +1039,4 @@
 			"type": "string"
 		}
 	]
-} 
+}

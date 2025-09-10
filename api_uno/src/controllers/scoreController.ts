@@ -56,7 +56,7 @@ export class ScoreController {
         return;
       }
 
-      res.json(formatResponse(true, score, "Pontuação encontrada"));
+      res.status(200).json(formatResponse(true, score, "Pontuação encontrada"));
     } catch (error: any) {
       res
         .status(500)
@@ -83,7 +83,7 @@ export class ScoreController {
       }
 
       const score = await this.scoreService.updateScore(`${id}`, req.body);
-      res.json(formatResponse(true, score, "Pontuação atualizada com sucesso"));
+      res.status(200).json(formatResponse(true, score, "Pontuação atualizada com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -105,7 +105,7 @@ export class ScoreController {
     try {
       const { id } = req.params;
       await this.scoreService.deleteScore(`${id}`);
-      res.json(formatResponse(true, null, "Pontuação excluída com sucesso"));
+      res.status(200).json(formatResponse(true, null, "Pontuação excluída com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res

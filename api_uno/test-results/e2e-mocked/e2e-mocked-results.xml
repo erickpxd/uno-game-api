@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocked E2E Tests" tests="75" failures="0" errors="0" time="16.877">
+  <testsuite name="E2E Mocked - WebSocket API Endpoints" errors="0" failures="0" skipped="0" timestamp="2025-09-09T23:21:39" time="11.835" tests="15">
+    <testcase classname="E2E Mocked - WebSocket API Endpoints WebSocket Info Endpoints deve retornar informações de conexão WebSocket" name="E2E Mocked - WebSocket API Endpoints WebSocket Info Endpoints deve retornar informações de conexão WebSocket" time="0.029">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints WebSocket Info Endpoints deve retornar exemplos de uso WebSocket" name="E2E Mocked - WebSocket API Endpoints WebSocket Info Endpoints deve retornar exemplos de uso WebSocket" time="0.006">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints WebSocket Info Endpoints deve retornar estatísticas das salas" name="E2E Mocked - WebSocket API Endpoints WebSocket Info Endpoints deve retornar estatísticas das salas" time="0.004">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Autenticação para WebSocket deve registrar usuário para usar WebSocket" name="E2E Mocked - WebSocket API Endpoints Autenticação para WebSocket deve registrar usuário para usar WebSocket" time="0.002">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Autenticação para WebSocket deve fazer login e obter token para WebSocket" name="E2E Mocked - WebSocket API Endpoints Autenticação para WebSocket deve fazer login e obter token para WebSocket" time="0.006">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Autenticação para WebSocket deve acessar endpoint protegido com token" name="E2E Mocked - WebSocket API Endpoints Autenticação para WebSocket deve acessar endpoint protegido com token" time="0.001">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Integração com Sistema de Jogos deve criar jogo para usar com WebSocket" name="E2E Mocked - WebSocket API Endpoints Integração com Sistema de Jogos deve criar jogo para usar com WebSocket" time="0.003">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Integração com Sistema de Jogos deve obter estado do jogo para WebSocket" name="E2E Mocked - WebSocket API Endpoints Integração com Sistema de Jogos deve obter estado do jogo para WebSocket" time="0.004">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Integração com Sistema de Jogos deve distribuir cartas e notificar via WebSocket" name="E2E Mocked - WebSocket API Endpoints Integração com Sistema de Jogos deve distribuir cartas e notificar via WebSocket" time="0.004">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Cache e Performance deve acessar estatísticas de cache" name="E2E Mocked - WebSocket API Endpoints Cache e Performance deve acessar estatísticas de cache" time="0.003">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Cache e Performance deve limpar cache quando necessário" name="E2E Mocked - WebSocket API Endpoints Cache e Performance deve limpar cache quando necessário" time="0.003">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Tratamento de Erros deve tratar acesso não autorizado" name="E2E Mocked - WebSocket API Endpoints Tratamento de Erros deve tratar acesso não autorizado" time="0.003">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Tratamento de Erros deve tratar jogo inexistente" name="E2E Mocked - WebSocket API Endpoints Tratamento de Erros deve tratar jogo inexistente" time="0.002">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Tratamento de Erros deve tratar dados inválidos" name="E2E Mocked - WebSocket API Endpoints Tratamento de Erros deve tratar dados inválidos" time="0.001">
+    </testcase>
+    <testcase classname="E2E Mocked - WebSocket API Endpoints Fluxo Completo Simulado deve executar fluxo completo: registro → login → jogo → WebSocket" name="E2E Mocked - WebSocket API Endpoints Fluxo Completo Simulado deve executar fluxo completo: registro → login → jogo → WebSocket" time="0.003">
+    </testcase>
+  </testsuite>
+  <testsuite name="E2E Mocked - Gerenciamento de Jogos" errors="0" failures="0" skipped="0" timestamp="2025-09-09T23:21:39" time="13.459" tests="18">
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 1. Criação de Jogos deve criar um novo jogo com sucesso" name="E2E Mocked - Gerenciamento de Jogos 1. Criação de Jogos deve criar um novo jogo com sucesso" time="1.002">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 1. Criação de Jogos deve criar jogo com configurações padrão" name="E2E Mocked - Gerenciamento de Jogos 1. Criação de Jogos deve criar jogo com configurações padrão" time="0.07">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 1. Criação de Jogos deve rejeitar criação de jogo sem título" name="E2E Mocked - Gerenciamento de Jogos 1. Criação de Jogos deve rejeitar criação de jogo sem título" time="0.076">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 1. Criação de Jogos deve rejeitar criação de jogo com maxPlayers inválido" name="E2E Mocked - Gerenciamento de Jogos 1. Criação de Jogos deve rejeitar criação de jogo com maxPlayers inválido" time="0.071">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 2. Listagem de Jogos deve listar jogos existentes" name="E2E Mocked - Gerenciamento de Jogos 2. Listagem de Jogos deve listar jogos existentes" time="0.072">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 2. Listagem de Jogos deve retornar lista vazia quando não há jogos" name="E2E Mocked - Gerenciamento de Jogos 2. Listagem de Jogos deve retornar lista vazia quando não há jogos" time="0.058">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 3. Consulta de Jogo Específico deve obter detalhes de um jogo específico" name="E2E Mocked - Gerenciamento de Jogos 3. Consulta de Jogo Específico deve obter detalhes de um jogo específico" time="0.08">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 3. Consulta de Jogo Específico deve retornar erro para jogo inexistente" name="E2E Mocked - Gerenciamento de Jogos 3. Consulta de Jogo Específico deve retornar erro para jogo inexistente" time="0.05">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 4. Entrada em Jogos deve permitir entrada em jogo existente" name="E2E Mocked - Gerenciamento de Jogos 4. Entrada em Jogos deve permitir entrada em jogo existente" time="0.06">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 4. Entrada em Jogos deve rejeitar entrada em jogo inexistente" name="E2E Mocked - Gerenciamento de Jogos 4. Entrada em Jogos deve rejeitar entrada em jogo inexistente" time="0.043">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 4. Entrada em Jogos deve rejeitar entrada sem autenticação" name="E2E Mocked - Gerenciamento de Jogos 4. Entrada em Jogos deve rejeitar entrada sem autenticação" time="0.045">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 5. Atualização de Jogos deve atualizar informações do jogo" name="E2E Mocked - Gerenciamento de Jogos 5. Atualização de Jogos deve atualizar informações do jogo" time="0.048">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 6. Exclusão de Jogos deve excluir jogo existente" name="E2E Mocked - Gerenciamento de Jogos 6. Exclusão de Jogos deve excluir jogo existente" time="0.056">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 6. Exclusão de Jogos deve retornar erro ao excluir jogo inexistente" name="E2E Mocked - Gerenciamento de Jogos 6. Exclusão de Jogos deve retornar erro ao excluir jogo inexistente" time="0.052">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 7. Fluxo Completo de Gerenciamento deve executar fluxo completo: criar → listar → consultar → entrar" name="E2E Mocked - Gerenciamento de Jogos 7. Fluxo Completo de Gerenciamento deve executar fluxo completo: criar → listar → consultar → entrar" time="0.1">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 8. Casos Extremos deve lidar com IDs de jogo malformados" name="E2E Mocked - Gerenciamento de Jogos 8. Casos Extremos deve lidar com IDs de jogo malformados" time="0.043">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 8. Casos Extremos deve validar limites de título do jogo" name="E2E Mocked - Gerenciamento de Jogos 8. Casos Extremos deve validar limites de título do jogo" time="0.046">
+    </testcase>
+    <testcase classname="E2E Mocked - Gerenciamento de Jogos 8. Casos Extremos deve rejeitar criação sem autenticação" name="E2E Mocked - Gerenciamento de Jogos 8. Casos Extremos deve rejeitar criação sem autenticação" time="0.046">
+    </testcase>
+  </testsuite>
+  <testsuite name="E2E Mocked - Autenticação" errors="0" failures="0" skipped="0" timestamp="2025-09-09T23:21:39" time="13.377" tests="17">
+    <testcase classname="E2E Mocked - Autenticação 1. Registro de Usuário deve registrar um novo usuário com sucesso" name="E2E Mocked - Autenticação 1. Registro de Usuário deve registrar um novo usuário com sucesso" time="0.697">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 1. Registro de Usuário deve rejeitar registro com dados inválidos" name="E2E Mocked - Autenticação 1. Registro de Usuário deve rejeitar registro com dados inválidos" time="0.047">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 1. Registro de Usuário deve rejeitar registro de usuário duplicado" name="E2E Mocked - Autenticação 1. Registro de Usuário deve rejeitar registro de usuário duplicado" time="0.021">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 2. Login de Usuário deve fazer login com credenciais válidas" name="E2E Mocked - Autenticação 2. Login de Usuário deve fazer login com credenciais válidas" time="0.039">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 2. Login de Usuário deve rejeitar login com credenciais inválidas" name="E2E Mocked - Autenticação 2. Login de Usuário deve rejeitar login com credenciais inválidas" time="0.032">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 2. Login de Usuário deve rejeitar login com email inexistente" name="E2E Mocked - Autenticação 2. Login de Usuário deve rejeitar login com email inexistente" time="0.035">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 3. Acesso a Recursos Protegidos deve acessar recurso protegido com token válido" name="E2E Mocked - Autenticação 3. Acesso a Recursos Protegidos deve acessar recurso protegido com token válido" time="0.062">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 3. Acesso a Recursos Protegidos deve rejeitar acesso sem token" name="E2E Mocked - Autenticação 3. Acesso a Recursos Protegidos deve rejeitar acesso sem token" time="0.064">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 3. Acesso a Recursos Protegidos deve rejeitar acesso com token inválido" name="E2E Mocked - Autenticação 3. Acesso a Recursos Protegidos deve rejeitar acesso com token inválido" time="0.055">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 3. Acesso a Recursos Protegidos deve obter perfil do usuário autenticado" name="E2E Mocked - Autenticação 3. Acesso a Recursos Protegidos deve obter perfil do usuário autenticado" time="0.095">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 4. Logout de Usuário deve fazer logout com sucesso" name="E2E Mocked - Autenticação 4. Logout de Usuário deve fazer logout com sucesso" time="0.047">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 4. Logout de Usuário deve invalidar token após logout" name="E2E Mocked - Autenticação 4. Logout de Usuário deve invalidar token após logout" time="0.059">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 5. Fluxo Completo de Autenticação deve executar fluxo completo: registro → login → acesso → logout" name="E2E Mocked - Autenticação 5. Fluxo Completo de Autenticação deve executar fluxo completo: registro → login → acesso → logout" time="0.068">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 6. Casos Extremos e Segurança deve rejeitar token malformado" name="E2E Mocked - Autenticação 6. Casos Extremos e Segurança deve rejeitar token malformado" time="0.021">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 6. Casos Extremos e Segurança deve rejeitar token expirado simulado" name="E2E Mocked - Autenticação 6. Casos Extremos e Segurança deve rejeitar token expirado simulado" time="0.032">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 6. Casos Extremos e Segurança deve validar campos obrigatórios no registro" name="E2E Mocked - Autenticação 6. Casos Extremos e Segurança deve validar campos obrigatórios no registro" time="0.016">
+    </testcase>
+    <testcase classname="E2E Mocked - Autenticação 6. Casos Extremos e Segurança deve validar campos obrigatórios no login" name="E2E Mocked - Autenticação 6. Casos Extremos e Segurança deve validar campos obrigatórios no login" time="0.013">
+    </testcase>
+  </testsuite>
+  <testsuite name="E2E Mocked - UNO Gameplay" errors="0" failures="0" skipped="0" timestamp="2025-09-09T23:21:39" time="14.288" tests="25">
+    <testcase classname="E2E Mocked - UNO Gameplay 1. Card Dealing deals cards to multiple players" name="E2E Mocked - UNO Gameplay 1. Card Dealing deals cards to multiple players" time="0.796">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 1. Card Dealing deals correct number of cards per player" name="E2E Mocked - UNO Gameplay 1. Card Dealing deals correct number of cards per player" time="0.072">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 1. Card Dealing rejects dealing with too few players" name="E2E Mocked - UNO Gameplay 1. Card Dealing rejects dealing with too few players" time="0.063">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 1. Card Dealing rejects dealing with too many players" name="E2E Mocked - UNO Gameplay 1. Card Dealing rejects dealing with too many players" time="0.072">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 2. Card Plays plays a valid card" name="E2E Mocked - UNO Gameplay 2. Card Plays plays a valid card" time="0.084">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 2. Card Plays rejects playing a non-existent card" name="E2E Mocked - UNO Gameplay 2. Card Plays rejects playing a non-existent card" time="0.097">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 2. Card Plays rejects playing out of turn" name="E2E Mocked - UNO Gameplay 2. Card Plays rejects playing out of turn" time="0.095">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 2. Card Plays processes Wild card correctly" name="E2E Mocked - UNO Gameplay 2. Card Plays processes Wild card correctly" time="0.067">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 3. Drawing Cards allows drawing a card when needed" name="E2E Mocked - UNO Gameplay 3. Drawing Cards allows drawing a card when needed" time="0.072">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 3. Drawing Cards rejects drawing out of turn" name="E2E Mocked - UNO Gameplay 3. Drawing Cards rejects drawing out of turn" time="0.078">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 4. Game State gets current game state" name="E2E Mocked - UNO Gameplay 4. Game State gets current game state" time="0.084">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 4. Game State gets player&apos;s hand" name="E2E Mocked - UNO Gameplay 4. Game State gets player&apos;s hand" time="0.084">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 4. Game State rejects getting hand for non-existent player" name="E2E Mocked - UNO Gameplay 4. Game State rejects getting hand for non-existent player" time="0.075">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 5. UNO System allows calling UNO" name="E2E Mocked - UNO Gameplay 5. UNO System allows calling UNO" time="0.074">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 5. UNO System processes UNO challenge" name="E2E Mocked - UNO Gameplay 5. UNO System processes UNO challenge" time="0.065">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 6. Special Cards processes Skip card" name="E2E Mocked - UNO Gameplay 6. Special Cards processes Skip card" time="0.073">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 6. Special Cards processes Reverse card" name="E2E Mocked - UNO Gameplay 6. Special Cards processes Reverse card" time="0.063">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 6. Special Cards processes Draw Two card" name="E2E Mocked - UNO Gameplay 6. Special Cards processes Draw Two card" time="0.047">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 6. Special Cards processes Wild Draw Four card" name="E2E Mocked - UNO Gameplay 6. Special Cards processes Wild Draw Four card" time="0.051">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 7. Game Ending gets final scores" name="E2E Mocked - UNO Gameplay 7. Game Ending gets final scores" time="0.044">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 7. Game Ending detects game end" name="E2E Mocked - UNO Gameplay 7. Game Ending detects game end" time="0.065">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 8. Full Game Flow simulates a complete game" name="E2E Mocked - UNO Gameplay 8. Full Game Flow simulates a complete game" time="0.072">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 9. Error Handling handles non-existent game" name="E2E Mocked - UNO Gameplay 9. Error Handling handles non-existent game" time="0.044">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 9. Error Handling handles invalid data" name="E2E Mocked - UNO Gameplay 9. Error Handling handles invalid data" time="0.042">
+    </testcase>
+    <testcase classname="E2E Mocked - UNO Gameplay 9. Error Handling handles unauthorized access" name="E2E Mocked - UNO Gameplay 9. Error Handling handles unauthorized access" time="0.039">
+    </testcase>
+  </testsuite>
+</testsuites>

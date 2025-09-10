@@ -1,8 +1,8 @@
 openapi: 3.0.0
 info:
   title: UNO Game API
-  description: API completa para gerenciamento do jogo UNO
-  version: 1.0.0
+  description: API completa para gerenciamento do jogo UNO com funcionalidades em tempo real
+  version: 2.0.0
   contact:
     name: Suporte UNO API
     email: suporte@example.com
@@ -10,6 +10,8 @@ info:
 servers:
   - url: http://localhost:3000
     description: Servidor de desenvolvimento
+  - url: https://api-uno.example.com
+    description: Servidor de produção
 
 tags:
   - name: Authentication
@@ -22,8 +24,111 @@ tags:
     description: Gerenciamento de cartas e ações do jogo
   - name: Scores
     description: Operações com pontuações
+  - name: Statistics
+    description: Estatísticas da API e monitoramento
+  - name: WebSocket
+    description: Informações sobre conexões WebSocket em tempo real
+  - name: Cache
+    description: Administração de cache e otimização de performance
+  - name: General
+    description: Endpoints gerais e utilitários
 
 paths:
+  /:
+    get:
+      tags: [General]
+      summary: Informações gerais da API
+      responses:
+        "200":
+          description: Informações da API
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "API UNO - Jogo de Cartas"
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  endpoints:
+                    type: object
+                    properties:
+                      auth:
+                        type: string
+                        example: "/api/auth"
+                      players:
+                        type: string
+                        example: "/api/players"
+                      games:
+                        type: string
+                        example: "/api/games"
+                      cards:
+                        type: string
+                        example: "/api/cards"
+                      scores:
+                        type: string
+                        example: "/api/scores"
+                      stats:
+                        type: string
+                        example: "/api/stats"
+                      uno:
+                        type: string
+                        example: "/api/uno"
+                      websocket:
+                        type: string
+                        example: "/api/websocket"
+                      cache:
+                        type: string
+                        example: "/api/cache"
+                  docs:
+                    type: object
+                    properties:
+                      health:
+                        type: string
+                        example: "/health"
+                      swagger:
+                        type: string
+                        example: "/api-docs"
+                  realtime:
+                    type: object
+                    properties:
+                      websocket:
+                        type: string
+                        example: "ws://localhost:3000"
+                      description:
+                        type: string
+                        example: "Real-time game updates via WebSocket"
+
+  /health:
+    get:
+      tags: [General]
+      summary: Health check da API
+      responses:
+        "200":
+          description: API funcionando
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: "OK"
+                      timestamp:
+                        type: string
+                        format: date-time
+                  message:
+                    type: string
+                    example: "Servidor funcionando"
+
   /api/auth/register:
     post:
       tags: [Authentication]
@@ -34,42 +139,76 @@ paths:
           application/json:
             schema:
               type: object
+              required: [username, email, password, name, age]
               properties:
                 username:
                   type: string
-                  example: "Novo Jogador"
+                  example: "joao123"
                 email:
                   type: string
                   format: email
-                  example: "novojogador@example.com"
+                  example: "joao@email.com"
                 password:
                   type: string
                   format: password
                   example: "senha123"
+                name:
+                  type: string
+                  example: "João Silva"
                 age:
                   type: integer
                   example: 25
       responses:
         "201":
           description: Usuário criado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: "clx1234567890abcdef"
+                      username:
+                        type: string
+                        example: "joao123"
+                      email:
+                        type: string
+                        example: "joao@email.com"
+                      name:
+                        type: string
+                        example: "João Silva"
+                      age:
+                        type: integer
+                        example: 25
+                  message:
+                    type: string
+                    example: "User registered successfully"
         "400":
           description: Dados inválidos
 
   /api/auth/login:
     post:
       tags: [Authentication]
-      summary: Fazer login
+      summary: Fazer login (salva token automaticamente)
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required: [email, password]
               properties:
                 email:
                   type: string
                   format: email
-                  example: "jogador@example.com"
+                  example: "joao@email.com"
                 password:
                   type: string
                   format: password
@@ -82,11 +221,48 @@ paths:
               schema:
                 type: object
                 properties:
-                  token:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                        description: Token JWT para autenticação
+                        example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: "clx1234567890abcdef"
+                          username:
+                            type: string
+                            example: "joao123"
+                          email:
+                            type: string
+                            example: "joao@email.com"
+                          name:
+                            type: string
+                            example: "João Silva"
+                  message:
                     type: string
-                    description: Token JWT para autenticação
+                    example: "Login successful"
         "401":
           description: Credenciais inválidas
+      x-code-samples:
+        - lang: 'JavaScript'
+          source: |
+            // Script para salvar token automaticamente
+            pm.test("Login successful", function () {
+                pm.response.to.have.status(200);
+                var jsonData = pm.response.json();
+                if (jsonData.data && jsonData.data.token) {
+                    pm.environment.set("auth_token", jsonData.data.token);
+                    console.log("Token salvo automaticamente!");
+                }
+            });
 
   /api/auth/logout:
     post:
@@ -97,6 +273,17 @@ paths:
       responses:
         "200":
           description: Logout bem-sucedido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Logout successful"
         "401":
           description: Não autorizado
 
@@ -114,14 +301,34 @@ paths:
               schema:
                 type: object
                 properties:
-                  id:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: "clx1234567890abcdef"
+                      name:
+                        type: string
+                        example: "João Silva"
+                      email:
+                        type: string
+                        example: "joao@email.com"
+                      username:
+                        type: string
+                        example: "joao123"
+                      age:
+                        type: integer
+                        example: 25
+                      createdAt:
+                        type: string
+                        format: date-time
+                        example: "2024-01-15T10:30:00Z"
+                  message:
                     type: string
-                  name:
-                    type: string
-                  email:
-                    type: string
-                  age:
-                    type: integer
+                    example: "Profile retrieved successfully"
         "401":
           description: Não autorizado
 
@@ -135,67 +342,103 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Player"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Player"
+                  message:
+                    type: string
+                    example: "Players retrieved successfully"
 
     post:
       tags: [Players]
       summary: Criar novo jogador
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required: [name, age, email]
               properties:
                 name:
                   type: string
-                  example: "Alice"
+                  example: "Maria Santos"
                 age:
                   type: integer
                   example: 28
                 email:
                   type: string
                   format: email
-                  example: "alice@example.com"
+                  example: "maria@email.com"
       responses:
         "201":
           description: Jogador criado com sucesso
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Player"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Player"
+                  message:
+                    type: string
+                    example: "Player created successfully"
 
   /api/players/{id}:
     get:
       tags: [Players]
       summary: Obter jogador por ID
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+          example: "clx1234567890abcdef"
       responses:
         "200":
           description: Dados do jogador
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Player"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Player"
+                  message:
+                    type: string
+                    example: "Player retrieved successfully"
         "404":
           description: Jogador não encontrado
 
     put:
       tags: [Players]
       summary: Atualizar jogador
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+          example: "clx1234567890abcdef"
       requestBody:
         required: true
         content:
@@ -205,36 +448,59 @@ paths:
               properties:
                 name:
                   type: string
-                  example: "Alice Updated"
+                  example: "João Silva Atualizado"
                 age:
                   type: integer
-                  example: 29
+                  example: 26
                 email:
                   type: string
                   format: email
-                  example: "alice.updated@example.com"
+                  example: "joao.novo@email.com"
       responses:
         "200":
           description: Jogador atualizado
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Player"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Player"
+                  message:
+                    type: string
+                    example: "Player updated successfully"
         "404":
           description: Jogador não encontrado
 
     delete:
       tags: [Players]
       summary: Excluir jogador
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+          example: "clx1234567890abcdef"
       responses:
         "200":
           description: Jogador excluído com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Player deleted successfully"
         "404":
           description: Jogador não encontrado
 
@@ -242,60 +508,88 @@ paths:
     post:
       tags: [Games]
       summary: Criar nova partida
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required: [title, status, maxPlayers]
               properties:
                 title:
                   type: string
-                  example: "UNO Championship"
+                  example: "Partida Épica do UNO"
                 status:
                   type: string
-                  enum: [waiting, active, finished]
-                  example: "waiting"
+                  enum: [WAITING, ACTIVE, PAUSED, FINISHED, CANCELLED]
+                  example: "WAITING"
                 maxPlayers:
                   type: integer
                   example: 4
+                  default: 4
       responses:
         "201":
           description: Partida criada com sucesso
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Game"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Game"
+                  message:
+                    type: string
+                    example: "Game created successfully"
 
   /api/games/{id}:
     get:
       tags: [Games]
       summary: Obter partida por ID
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Dados da partida
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Game"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Game"
+                  message:
+                    type: string
+                    example: "Game retrieved successfully"
         "404":
           description: Partida não encontrada
 
     put:
       tags: [Games]
       summary: Atualizar partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       requestBody:
         required: true
         content:
@@ -305,11 +599,7 @@ paths:
               properties:
                 title:
                   type: string
-                  example: "UNO Championship Finals"
-                status:
-                  type: string
-                  enum: [waiting, active, finished]
-                  example: "active"
+                  example: "Partida Épica do UNO - Final"
                 maxPlayers:
                   type: integer
                   example: 6
@@ -319,22 +609,45 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Game"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Game"
+                  message:
+                    type: string
+                    example: "Game updated successfully"
         "404":
           description: Partida não encontrada
 
     delete:
       tags: [Games]
       summary: Excluir partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Partida excluída com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Game deleted successfully"
         "404":
           description: Partida não encontrada
 
@@ -342,25 +655,41 @@ paths:
     post:
       tags: [Games]
       summary: Entrar em uma partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required: [playerId]
               properties:
                 playerId:
                   type: string
-                  example: "player123"
+                  example: "clx1234567890abcdef"
+                  description: "ID do jogador que está entrando na partida"
       responses:
         "200":
           description: Jogador entrou na partida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Player joined the game successfully"
         "400":
           description: Não foi possível entrar na partida
 
@@ -368,25 +697,41 @@ paths:
     post:
       tags: [Games]
       summary: Sair de uma partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required: [playerId]
               properties:
                 playerId:
                   type: string
-                  example: "player123"
+                  example: "clx1234567890abcdef"
+                  description: "ID do jogador que está saindo da partida"
       responses:
         "200":
           description: Jogador saiu da partida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Player left the game successfully"
         "400":
           description: Não foi possível sair da partida
 
@@ -394,15 +739,29 @@ paths:
     post:
       tags: [Games]
       summary: Iniciar partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Partida iniciada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Game started successfully"
         "400":
           description: Não foi possível iniciar a partida
 
@@ -410,15 +769,29 @@ paths:
     post:
       tags: [Games]
       summary: Finalizar partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Partida finalizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Game ended successfully"
         "400":
           description: Não foi possível finalizar a partida
 
@@ -426,19 +799,31 @@ paths:
     get:
       tags: [Games]
       summary: Obter estado atual da partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Estado da partida
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GameState"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/GameState"
+                  message:
+                    type: string
+                    example: "Game state retrieved successfully"
         "404":
           description: Partida não encontrada
 
@@ -446,142 +831,264 @@ paths:
     get:
       tags: [Games]
       summary: Obter jogadores da partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Lista de jogadores na partida
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Player"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Player"
+                  message:
+                    type: string
+                    example: "Game players retrieved successfully"
 
   /api/games/{gameId}/current-player:
     get:
       tags: [Games]
       summary: Obter jogador atual
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Jogador da vez
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Player"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Player"
+                  message:
+                    type: string
+                    example: "Current player retrieved successfully"
 
-  /api/cards/play:
-    post:
-      tags: [Cards]
-      summary: Jogar uma carta
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                playerId:
-                  type: string
-                  example: "player123"
-                cardId:
-                  type: string
-                  example: "card456"
-                gameId:
-                  type: string
-                  example: "game789"
-                chosenColor:
-                  type: string
-                  enum: [red, blue, green, yellow]
-                  example: "blue"
-      responses:
-        "200":
-          description: Carta jogada com sucesso
-        "400":
-          description: Jogada inválida
-
-  /api/cards/draw:
+  /api/games/{gameId}/draw-card:
     post:
       tags: [Cards]
       summary: Comprar uma carta
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                playerId:
-                  type: string
-                  example: "player123"
-                gameId:
-                  type: string
-                  example: "game789"
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Carta comprada com sucesso
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Card"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Card"
+                  message:
+                    type: string
+                    example: "Card drawn successfully"
 
-  /api/games/{gameId}/discard-top:
-    get:
+  /api/games/{gameId}/play-card:
+    post:
       tags: [Cards]
-      summary: Obter carta do topo do descarte
+      summary: Jogar uma carta
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cardId]
+              properties:
+                cardId:
+                  type: string
+                  example: "clx5555555555555555"
+                chosenColor:
+                  type: string
+                  enum: [RED, BLUE, GREEN, YELLOW]
+                  example: "BLUE"
+                  description: "Cor escolhida (apenas para cartas coringas)"
       responses:
         "200":
-          description: Carta do topo
+          description: Carta jogada com sucesso
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Card"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Card played successfully"
+        "400":
+          description: Jogada inválida
 
   /api/games/{gameId}/players/{playerId}/hand:
     get:
       tags: [Cards]
       summary: Obter mão do jogador
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
         - name: playerId
           in: path
           required: true
           schema:
             type: string
+          example: "clx1234567890abcdef"
       responses:
         "200":
           description: Cartas na mão do jogador
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Card"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Card"
+                  message:
+                    type: string
+                    example: "Player hand retrieved successfully"
 
-  /api/scores:
+  /api/cards:
     post:
-      tags: [Scores]
-      summary: Registrar pontuação
+      tags: [Cards]
+      summary: Criar nova carta
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [color, value, gameId]
+              properties:
+                color:
+                  type: string
+                  enum: [RED, BLUE, GREEN, YELLOW, WILD]
+                  example: "RED"
+                value:
+                  type: string
+                  enum: [ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR]
+                  example: "FIVE"
+                gameId:
+                  type: string
+                  example: "clx9876543210fedcba"
+      responses:
+        "201":
+          description: Carta criada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Card"
+                  message:
+                    type: string
+                    example: "Card created successfully"
+
+  /api/cards/{id}:
+    get:
+      tags: [Cards]
+      summary: Obter carta por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx5555555555555555"
+      responses:
+        "200":
+          description: Dados da carta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Card"
+                  message:
+                    type: string
+                    example: "Card retrieved successfully"
+        "404":
+          description: Carta não encontrada
+
+    put:
+      tags: [Cards]
+      summary: Atualizar carta
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx5555555555555555"
       requestBody:
         required: true
         content:
@@ -589,62 +1096,1710 @@ paths:
             schema:
               type: object
               properties:
+                color:
+                  type: string
+                  enum: [RED, BLUE, GREEN, YELLOW, WILD]
+                  example: "BLUE"
+                value:
+                  type: string
+                  enum: [ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR]
+                  example: "SEVEN"
+      responses:
+        "200":
+          description: Carta atualizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Card"
+                  message:
+                    type: string
+                    example: "Card updated successfully"
+        "404":
+          description: Carta não encontrada
+
+    delete:
+      tags: [Cards]
+      summary: Excluir carta
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx5555555555555555"
+      responses:
+        "200":
+          description: Carta excluída com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Card deleted successfully"
+        "404":
+          description: Carta não encontrada
+
+  /api/scores:
+    post:
+      tags: [Scores]
+      summary: Registrar pontuação
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [playerId, gameId, score]
+              properties:
                 playerId:
                   type: string
-                  example: "player123"
+                  example: "clx1234567890abcdef"
                 gameId:
                   type: string
-                  example: "game789"
+                  example: "clx9876543210fedcba"
                 score:
                   type: integer
                   example: 200
+                position:
+                  type: integer
+                  example: 1
       responses:
         "201":
           description: Pontuação registrada
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Score"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Score"
+                  message:
+                    type: string
+                    example: "Score created successfully"
+
+  /api/scores/{id}:
+    get:
+      tags: [Scores]
+      summary: Obter pontuação por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx7777777777777777"
+      responses:
+        "200":
+          description: Dados da pontuação
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Score"
+                  message:
+                    type: string
+                    example: "Score retrieved successfully"
+        "404":
+          description: Pontuação não encontrada
+
+    put:
+      tags: [Scores]
+      summary: Atualizar pontuação
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx7777777777777777"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                score:
+                  type: integer
+                  example: 250
+                position:
+                  type: integer
+                  example: 2
+      responses:
+        "200":
+          description: Pontuação atualizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Score"
+                  message:
+                    type: string
+                    example: "Score updated successfully"
+        "404":
+          description: Pontuação não encontrada
+
+    delete:
+      tags: [Scores]
+      summary: Excluir pontuação
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx7777777777777777"
+      responses:
+        "200":
+          description: Pontuação excluída com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Score deleted successfully"
+        "404":
+          description: Pontuação não encontrada
 
   /api/games/{gameId}/scores:
     get:
       tags: [Scores]
       summary: Obter pontuações de uma partida
+      security:
+        - bearerAuth: []
       parameters:
         - name: gameId
           in: path
           required: true
           schema:
             type: string
+          example: "clx9876543210fedcba"
       responses:
         "200":
           description: Lista de pontuações
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Score"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Score"
+                  message:
+                    type: string
+                    example: "Game scores retrieved successfully"
 
-  /api/players/{playerId}/scores:
+  # ========== ENDPOINTS DE ESTATÍSTICAS ==========
+  
+  /api/stats/requests:
+    get:
+      tags: [Statistics]
+      summary: Obter número total de solicitações à API
+      responses:
+        "200":
+          description: Total de solicitações
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      totalRequests:
+                        type: integer
+                        example: 1250
+                  message:
+                    type: string
+                    example: "Total requests retrieved successfully"
+
+  /api/stats/response-times:
+    get:
+      tags: [Statistics]
+      summary: Obter tempos de resposta por endpoint
+      responses:
+        "200":
+          description: Estatísticas de tempo de resposta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      endpoints:
+                        type: object
+                        additionalProperties:
+                          type: object
+                          properties:
+                            average:
+                              type: number
+                              example: 125.5
+                            min:
+                              type: number
+                              example: 50
+                            max:
+                              type: number
+                              example: 500
+                  message:
+                    type: string
+                    example: "Response times retrieved successfully"
+
+  /api/stats/status-codes:
+    get:
+      tags: [Statistics]
+      summary: Obter resumo de códigos de status retornados
+      responses:
+        "200":
+          description: Estatísticas de códigos de status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      statusCodes:
+                        type: object
+                        additionalProperties:
+                          type: integer
+                        example:
+                          "200": 1000
+                          "201": 150
+                          "400": 25
+                          "401": 10
+                          "404": 5
+                          "500": 2
+                  message:
+                    type: string
+                    example: "Status code stats retrieved successfully"
+
+  /api/stats/popular-endpoints:
+    get:
+      tags: [Statistics]
+      summary: Listar endpoints mais acessados
+      responses:
+        "200":
+          description: Endpoints populares
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        endpoint:
+                          type: string
+                          example: "/api/games"
+                        count:
+                          type: integer
+                          example: 450
+                        percentage:
+                          type: number
+                          example: 36.0
+                  message:
+                    type: string
+                    example: "Popular endpoints retrieved successfully"
+
+  /api/stats/endpoint/{endpoint}:
+    get:
+      tags: [Statistics]
+      summary: Obter estatísticas específicas de um endpoint
+      parameters:
+        - name: endpoint
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "/api/games"
+      responses:
+        "200":
+          description: Estatísticas do endpoint
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      endpoint:
+                        type: string
+                        example: "/api/games"
+                      totalRequests:
+                        type: integer
+                        example: 450
+                      averageResponseTime:
+                        type: number
+                        example: 125.5
+                      statusCodes:
+                        type: object
+                        additionalProperties:
+                          type: integer
+                        example:
+                          "200": 400
+                          "201": 45
+                          "400": 3
+                          "404": 2
+                  message:
+                    type: string
+                    example: "Endpoint statistics retrieved successfully"
+
+  # ========== ENDPOINTS ADICIONAIS DE ESTATÍSTICAS ==========
+  
+  /api/stats/performance:
+    get:
+      tags: [Statistics]
+      summary: Obter métricas de performance da API
+      responses:
+        "200":
+          description: Métricas de performance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      averageResponseTime:
+                        type: number
+                        example: 125.5
+                      p95ResponseTime:
+                        type: number
+                        example: 300.0
+                      p99ResponseTime:
+                        type: number
+                        example: 500.0
+                      totalRequests:
+                        type: integer
+                        example: 1250
+                      errorRate:
+                        type: number
+                        example: 0.02
+                  message:
+                    type: string
+                    example: "Performance metrics retrieved successfully"
+
+  /api/stats/health:
+    get:
+      tags: [Statistics]
+      summary: Obter status de saúde da API
+      responses:
+        "200":
+          description: Status de saúde
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        enum: [healthy, degraded, unhealthy]
+                        example: "healthy"
+                      uptime:
+                        type: number
+                        example: 86400
+                      memoryUsage:
+                        type: object
+                        properties:
+                          used:
+                            type: number
+                            example: 45.2
+                          total:
+                            type: number
+                            example: 100.0
+                      database:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: "connected"
+                          responseTime:
+                            type: number
+                            example: 5.2
+                  message:
+                    type: string
+                    example: "Health status retrieved successfully"
+
+  # ========== ENDPOINTS DE WEBSOCKET ==========
+  
+  /api/websocket/info:
+    get:
+      tags: [WebSocket]
+      summary: Obter informações de conexão WebSocket
+      responses:
+        "200":
+          description: Informações de conexão WebSocket
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      endpoint:
+                        type: string
+                        example: "ws://localhost:3000"
+                      protocols:
+                        type: array
+                        items:
+                          type: string
+                        example: ["websocket", "polling"]
+                      authentication:
+                        type: object
+                        properties:
+                          type:
+                            type: string
+                            example: "JWT Bearer Token"
+                          header:
+                            type: string
+                            example: "authorization"
+                          description:
+                            type: string
+                            example: "Include JWT token in handshake auth or authorization header"
+                      events:
+                        type: object
+                        properties:
+                          client_to_server:
+                            type: array
+                            items:
+                              type: string
+                          server_to_client:
+                            type: array
+                            items:
+                              type: string
+                  message:
+                    type: string
+                    example: "WebSocket connection info retrieved"
+
+  /api/websocket/examples:
+    get:
+      tags: [WebSocket]
+      summary: Obter exemplos de uso do WebSocket
+      responses:
+        "200":
+          description: Exemplos de código WebSocket
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      javascript:
+                        type: object
+                        properties:
+                          connection:
+                            type: string
+                          joinGame:
+                            type: string
+                          playerAction:
+                            type: string
+                      curl:
+                        type: string
+                  message:
+                    type: string
+                    example: "WebSocket usage examples retrieved"
+
+  /api/websocket/stats:
+    get:
+      tags: [WebSocket]
+      summary: Obter estatísticas das salas WebSocket
+      responses:
+        "200":
+          description: Estatísticas das salas WebSocket
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      totalRooms:
+                        type: integer
+                        example: 5
+                      totalPlayers:
+                        type: integer
+                        example: 20
+                      totalSpectators:
+                        type: integer
+                        example: 3
+                      activeConnections:
+                        type: integer
+                        example: 23
+                      rooms:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            roomId:
+                              type: string
+                              example: "room_123"
+                            players:
+                              type: integer
+                              example: 4
+                            spectators:
+                              type: integer
+                              example: 2
+                            status:
+                              type: string
+                              example: "active"
+                  message:
+                    type: string
+                    example: "WebSocket room stats retrieved"
+
+  /api/websocket/rooms:
+    get:
+      tags: [WebSocket]
+      summary: Listar todas as salas WebSocket ativas
+      responses:
+        "200":
+          description: Lista de salas ativas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        roomId:
+                          type: string
+                          example: "room_123"
+                        gameId:
+                          type: string
+                          example: "clx9876543210fedcba"
+                        players:
+                          type: array
+                          items:
+                            type: string
+                          example: ["player1", "player2", "player3"]
+                        spectators:
+                          type: array
+                          items:
+                            type: string
+                          example: ["spectator1"]
+                        status:
+                          type: string
+                          enum: [waiting, active, paused, finished]
+                          example: "active"
+                        createdAt:
+                          type: string
+                          format: date-time
+                          example: "2024-01-15T10:30:00Z"
+                  message:
+                    type: string
+                    example: "Active rooms retrieved successfully"
+
+  /api/websocket/rooms/{roomId}:
+    get:
+      tags: [WebSocket]
+      summary: Obter detalhes de uma sala específica
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "room_123"
+      responses:
+        "200":
+          description: Detalhes da sala
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      roomId:
+                        type: string
+                        example: "room_123"
+                      gameId:
+                        type: string
+                        example: "clx9876543210fedcba"
+                      players:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: "player1"
+                            name:
+                              type: string
+                              example: "João Silva"
+                            status:
+                              type: string
+                              example: "active"
+                      spectators:
+                        type: array
+                        items:
+                          type: string
+                        example: ["spectator1"]
+                      status:
+                        type: string
+                        example: "active"
+                      createdAt:
+                        type: string
+                        format: date-time
+                        example: "2024-01-15T10:30:00Z"
+                  message:
+                    type: string
+                    example: "Room details retrieved successfully"
+        "404":
+          description: Sala não encontrada
+
+  # ========== ENDPOINTS DE CACHE ==========
+  
+  /api/cache/stats:
+    get:
+      tags: [Cache]
+      summary: Obter estatísticas de todos os caches
+      responses:
+        "200":
+          description: Estatísticas agregadas dos caches
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      timestamp:
+                        type: string
+                        format: date-time
+                      caches:
+                        type: object
+                        additionalProperties:
+                          type: object
+                          properties:
+                            hits:
+                              type: integer
+                            misses:
+                              type: integer
+                            size:
+                              type: integer
+                            maxSize:
+                              type: integer
+                      aggregated:
+                        type: object
+                        properties:
+                          totalHits:
+                            type: integer
+                          totalMisses:
+                            type: integer
+                          overallHitRate:
+                            type: number
+
+  /api/cache/stats/{cacheName}:
+    get:
+      tags: [Cache]
+      summary: Obter estatísticas de um cache específico
+      parameters:
+        - name: cacheName
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [cards, players, games, scores, rules, stats]
+          example: "games"
+      responses:
+        "200":
+          description: Estatísticas do cache específico
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      cacheName:
+                        type: string
+                        example: "games"
+                      timestamp:
+                        type: string
+                        format: date-time
+                      stats:
+                        type: object
+                        properties:
+                          hits:
+                            type: integer
+                          misses:
+                            type: integer
+                          size:
+                            type: integer
+        "404":
+          description: Cache não encontrado
+
+  /api/cache/clear/{cacheName}:
+    delete:
+      tags: [Cache]
+      summary: Limpar um cache específico
+      parameters:
+        - name: cacheName
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [cards, players, games, scores, rules, stats]
+          example: "games"
+      responses:
+        "200":
+          description: Cache limpo com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Cache 'games' foi limpo com sucesso"
+                  timestamp:
+                    type: string
+                    format: date-time
+        "404":
+          description: Cache não encontrado
+
+  /api/cache/clear:
+    delete:
+      tags: [Cache]
+      summary: Limpar todos os caches
+      responses:
+        "200":
+          description: Todos os caches limpos com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Todos os caches foram limpos com sucesso"
+                  timestamp:
+                    type: string
+                    format: date-time
+                  clearedCaches:
+                    type: array
+                    items:
+                      type: string
+
+  /api/cache/info:
+    get:
+      tags: [Cache]
+      summary: Obter informações sobre os caches configurados
+      responses:
+        "200":
+          description: Informações dos caches
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      timestamp:
+                        type: string
+                        format: date-time
+                      totalCaches:
+                        type: integer
+                        example: 6
+                      caches:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                              example: "games"
+                            config:
+                              type: object
+                              properties:
+                                maxSize:
+                                  type: integer
+                                  example: 100
+                                ttl:
+                                  type: integer
+                                  example: 300000
+                                strategy:
+                                  type: string
+                                  example: "LRU"
+                            stats:
+                              type: object
+                              properties:
+                                hits:
+                                  type: integer
+                                  example: 150
+                                misses:
+                                  type: integer
+                                  example: 25
+                                size:
+                                  type: integer
+                                  example: 45
+                  message:
+                    type: string
+                    example: "Cache information retrieved successfully"
+
+  /api/cache/warmup:
+    post:
+      tags: [Cache]
+      summary: Executar warmup dos caches
+      responses:
+        "200":
+          description: Warmup executado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      warmedCaches:
+                        type: array
+                        items:
+                          type: string
+                        example: ["games", "players", "cards"]
+                      totalItems:
+                        type: integer
+                        example: 150
+                      duration:
+                        type: number
+                        example: 1250.5
+                  message:
+                    type: string
+                    example: "Cache warmup completed successfully"
+
+  /api/cache/validate:
+    post:
+      tags: [Cache]
+      summary: Validar integridade dos caches
+      responses:
+        "200":
+          description: Validação executada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      validCaches:
+                        type: array
+                        items:
+                          type: string
+                        example: ["games", "players", "cards"]
+                      invalidCaches:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            error:
+                              type: string
+                        example: []
+                      totalValidated:
+                        type: integer
+                        example: 6
+                  message:
+                    type: string
+                    example: "Cache validation completed successfully"
+
+  # ========== ENDPOINTS ESPECÍFICOS DO JOGO UNO ==========
+  
+  /api/uno/{gameId}/join:
+    post:
+      tags: [Games]
+      summary: Entrar em um jogo UNO
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [playerId]
+              properties:
+                playerId:
+                  type: string
+                  example: "clx1234567890abcdef"
+                  description: "ID do jogador que está entrando no jogo UNO"
+      responses:
+        "200":
+          description: Jogador entrou no jogo UNO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Player joined UNO game successfully"
+        "400":
+          description: Não foi possível entrar no jogo
+
+  /api/uno/{gameId}/deal-cards:
+    post:
+      tags: [Cards]
+      summary: Distribuir cartas aos jogadores
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [players, cardsPerPlayer]
+              properties:
+                players:
+                  type: array
+                  items:
+                    type: string
+                  example: ["player1", "player2", "player3", "player4"]
+                  description: "Lista de nomes dos jogadores"
+                cardsPerPlayer:
+                  type: integer
+                  example: 7
+                  description: "Número de cartas por jogador"
+      responses:
+        "200":
+          description: Cartas distribuídas com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Cards dealt successfully"
+                      topCard:
+                        $ref: "#/components/schemas/Card"
+                  message:
+                    type: string
+                    example: "Cards dealt successfully"
+        "400":
+          description: Erro ao distribuir cartas
+
+  /api/uno/{gameId}/draw-card:
+    post:
+      tags: [Cards]
+      summary: Comprar uma carta no jogo UNO
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player]
+              properties:
+                player:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador que está comprando a carta"
+      responses:
+        "200":
+          description: Carta comprada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      card:
+                        $ref: "#/components/schemas/Card"
+                      message:
+                        type: string
+                        example: "Card drawn successfully"
+                  message:
+                    type: string
+                    example: "Card drawn successfully"
+        "400":
+          description: Erro ao comprar carta
+
+  /api/uno/{gameId}/say-uno:
+    patch:
+      tags: [Cards]
+      summary: Dizer "Uno" quando tem apenas uma carta
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player, action]
+              properties:
+                player:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador que está dizendo 'Uno'"
+                action:
+                  type: string
+                  example: "say_uno"
+                  description: "Ação sendo executada"
+      responses:
+        "200":
+          description: "Uno dito com sucesso"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "UNO said successfully"
+                      player:
+                        type: string
+                        example: "player1"
+                  message:
+                    type: string
+                    example: "UNO dito com sucesso"
+        "400":
+          description: Erro ao dizer "Uno"
+
+  /api/uno/{gameId}/challenge:
+    post:
+      tags: [Cards]
+      summary: Desafiar jogador que não disse "Uno"
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenger, challengedPlayer]
+              properties:
+                challenger:
+                  type: string
+                  example: "player2"
+                  description: "Nome do jogador que está desafiando"
+                challengedPlayer:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador que está sendo desafiado"
+      responses:
+        "200":
+          description: Desafio realizado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Challenge successful. player1 forgot to say UNO and draws 2 cards."
+                      nextPlayer:
+                        type: string
+                        example: "player2"
+                      success:
+                        type: boolean
+                        example: true
+                  message:
+                    type: string
+                    example: "Desafio realizado com sucesso"
+        "400":
+          description: Desafio falhou
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Desafio falhou"
+                  errors:
+                    type: array
+                    items:
+                      type: string
+                    example: ["Challenge failed. Player said UNO on time."]
+
+  /api/uno/{gameId}/end-turn:
+    put:
+      tags: [Games]
+      summary: Finalizar turno do jogador
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player]
+              properties:
+                player:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador que está finalizando o turno"
+      responses:
+        "200":
+          description: Turno finalizado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Turn ended successfully"
+                      nextPlayer:
+                        type: string
+                        example: "player2"
+                  message:
+                    type: string
+                    example: "Turno finalizado com sucesso"
+        "400":
+          description: Erro ao finalizar turno
+
+  /api/uno/{gameId}/player-action:
+    put:
+      tags: [Cards]
+      summary: Ação combinada: jogar carta ou comprar carta (finaliza turno automaticamente)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player, action]
+              properties:
+                player:
+                  type: string
+                  example: "player1"
+                  description: "Nome do jogador"
+                action:
+                  type: string
+                  enum: [play_card, draw_card]
+                  example: "play_card"
+                  description: "Tipo de ação"
+                cardId:
+                  type: string
+                  example: "clx5555555555555555"
+                  description: "ID da carta (apenas para play_card)"
+                chosenColor:
+                  type: string
+                  enum: [RED, BLUE, GREEN, YELLOW]
+                  example: "BLUE"
+                  description: "Cor escolhida (apenas para cartas coringas)"
+      responses:
+        "200":
+          description: Ação executada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Action executed successfully"
+                      nextPlayer:
+                        type: string
+                        example: "player2"
+                  message:
+                    type: string
+                    example: "Ação executada com sucesso"
+        "400":
+          description: Erro ao executar ação
+
+  /api/uno/{gameId}/scores:
     get:
       tags: [Scores]
-      summary: Obter pontuações de um jogador
+      summary: Obter pontuações atuais do jogo UNO
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      responses:
+        "200":
+          description: Pontuações obtidas com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      scores:
+                        type: object
+                        additionalProperties:
+                          type: integer
+                        example:
+                          player1: 0
+                          player2: 50
+                          player3: 25
+                          player4: 75
+                  message:
+                    type: string
+                    example: "Scores retrieved successfully"
+        "404":
+          description: Jogo não encontrado
+
+  # ========== ENDPOINTS ADICIONAIS DE JOGOS ==========
+  
+  /api/games/active:
+    get:
+      tags: [Games]
+      summary: Listar jogos ativos
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista de jogos ativos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Game"
+                  message:
+                    type: string
+                    example: "Active games retrieved successfully"
+
+  /api/games/player/{playerId}:
+    get:
+      tags: [Games]
+      summary: Obter jogos de um jogador específico
+      security:
+        - bearerAuth: []
       parameters:
         - name: playerId
           in: path
           required: true
           schema:
             type: string
+          example: "clx1234567890abcdef"
       responses:
         "200":
-          description: Lista de pontuações
+          description: Jogos do jogador
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Score"
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Game"
+                  message:
+                    type: string
+                    example: "Player games retrieved successfully"
+
+  # ========== ENDPOINTS ADICIONAIS DE CARTAS ==========
+  
+  /api/cards/game/{gameId}:
+    get:
+      tags: [Cards]
+      summary: Obter cartas de um jogo específico
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      responses:
+        "200":
+          description: Cartas do jogo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Card"
+                  message:
+                    type: string
+                    example: "Game cards retrieved successfully"
+
+  /api/cards/deck/{gameId}:
+    get:
+      tags: [Cards]
+      summary: Obter cartas do deck de um jogo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx9876543210fedcba"
+      responses:
+        "200":
+          description: Cartas do deck
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      deck:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Card"
+                      count:
+                        type: integer
+                        example: 50
+                  message:
+                    type: string
+                    example: "Deck cards retrieved successfully"
+
+  # ========== ENDPOINTS ADICIONAIS DE PONTUAÇÕES ==========
+  
+  /api/scores/player/{playerId}:
+    get:
+      tags: [Scores]
+      summary: Obter pontuações de um jogador
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "clx1234567890abcdef"
+      responses:
+        "200":
+          description: Pontuações do jogador
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Score"
+                  message:
+                    type: string
+                    example: "Player scores retrieved successfully"
+
+  /api/scores/leaderboard:
+    get:
+      tags: [Scores]
+      summary: Obter ranking de jogadores
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+          example: 10
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          example: 0
+      responses:
+        "200":
+          description: Ranking de jogadores
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      leaderboard:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            playerId:
+                              type: string
+                              example: "clx1234567890abcdef"
+                            playerName:
+                              type: string
+                              example: "João Silva"
+                            totalScore:
+                              type: integer
+                              example: 1500
+                            gamesPlayed:
+                              type: integer
+                              example: 25
+                            averageScore:
+                              type: number
+                              example: 60.0
+                            position:
+                              type: integer
+                              example: 1
+                      pagination:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                            example: 100
+                          limit:
+                            type: integer
+                            example: 10
+                          offset:
+                            type: integer
+                            example: 0
+                  message:
+                    type: string
+                    example: "Leaderboard retrieved successfully"
 
 components:
   securitySchemes:
@@ -652,6 +2807,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: "Use o token obtido no endpoint de login. Exemplo: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  
+  # Configuração global de segurança
+  security:
+    - bearerAuth: []
 
   schemas:
     Player:
@@ -659,81 +2819,151 @@ components:
       properties:
         id:
           type: string
+          example: "clx1234567890abcdef"
         name:
           type: string
+          example: "João Silva"
         age:
           type: integer
+          example: 25
         email:
           type: string
           format: email
+          example: "joao@email.com"
+        username:
+          type: string
+          example: "joao123"
         createdAt:
           type: string
           format: date-time
+          example: "2024-01-15T10:30:00Z"
         updatedAt:
           type: string
           format: date-time
+          example: "2024-01-15T10:30:00Z"
 
     Game:
       type: object
       properties:
         id:
           type: string
+          example: "clx9876543210fedcba"
         title:
           type: string
+          example: "Partida Épica do UNO"
         status:
           type: string
-          enum: [waiting, active, finished]
+          enum: [WAITING, ACTIVE, PAUSED, FINISHED, CANCELLED]
+          example: "WAITING"
         maxPlayers:
           type: integer
-        currentPlayers:
+          example: 4
+        currentTurn:
           type: integer
+          example: 0
+        direction:
+          type: string
+          enum: [CLOCKWISE, COUNTER_CLOCKWISE]
+          example: "CLOCKWISE"
+        topCardId:
+          type: string
+          example: "clx5555555555555555"
         createdAt:
           type: string
           format: date-time
+          example: "2024-01-15T10:30:00Z"
         updatedAt:
           type: string
           format: date-time
+          example: "2024-01-15T10:30:00Z"
 
     GameState:
       type: object
       properties:
+        gameId:
+          type: string
+          example: "clx9876543210fedcba"
         status:
           type: string
+          enum: [WAITING, ACTIVE, PAUSED, FINISHED, CANCELLED]
+          example: "ACTIVE"
         currentPlayer:
           type: string
+          example: "clx1234567890abcdef"
         direction:
           type: string
-          enum: [clockwise, counterclockwise]
+          enum: [CLOCKWISE, COUNTER_CLOCKWISE]
+          example: "CLOCKWISE"
+        topCard:
+          $ref: "#/components/schemas/Card"
+        players:
+          type: array
+          items:
+            $ref: "#/components/schemas/Player"
         deckCount:
           type: integer
-        discardTop:
-          $ref: "#/components/schemas/Card"
+          example: 50
 
     Card:
       type: object
       properties:
         id:
           type: string
+          example: "clx5555555555555555"
         color:
           type: string
-          enum: [red, blue, green, yellow, wild]
+          enum: [RED, BLUE, GREEN, YELLOW, WILD]
+          example: "RED"
         value:
           type: string
-        type:
+          enum: [ZERO, ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR]
+          example: "FIVE"
+        gameId:
           type: string
-          enum: [number, skip, reverse, draw-two, wild, wild-draw-four]
+          example: "clx9876543210fedcba"
+        playerId:
+          type: string
+          example: "clx1234567890abcdef"
+        position:
+          type: string
+          enum: [DECK, HAND, DISCARD]
+          example: "HAND"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
 
     Score:
       type: object
       properties:
         id:
           type: string
+          example: "clx7777777777777777"
         playerId:
           type: string
+          example: "clx1234567890abcdef"
         gameId:
           type: string
+          example: "clx9876543210fedcba"
         score:
           type: integer
+          example: 200
+        position:
+          type: integer
+          example: 1
+        timestamp:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
         createdAt:
           type: string
           format: date-time
+          example: "2024-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"

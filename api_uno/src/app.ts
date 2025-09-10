@@ -1,15 +1,16 @@
 import express, { Express } from "express";
 import cors from "cors";
 import helmet from "helmet";
-import morgan from "morgan";
 import routes from "./routes";
 import {
   errorHandler,
   notFoundHandler,
   requestLogger,
   validateContentType,
+  trackingMiddleware,
 } from "./middleware";
 import { formatResponse } from "./utils/response";
+import { setupGlobalErrorHandling } from "./utils/logger";
 
 import YAML from "yamljs";
 import swaggerUi from "swagger-ui-express";
@@ -20,6 +21,10 @@ const swaggerDocument = YAML.load(path.join(__dirname, "swagger.yaml"));
 
 const app = express();
 
+// Configurar tratamento global de erros (somente em produção)
+if (process.env.NODE_ENV !== "test") {
+  setupGlobalErrorHandling();
+}
 const setupSwagger = (app: Express): void => {
   // Rota para servir a UI do Swagger
   app.use("/api-docs", swaggerUi.serve);
@@ -29,8 +34,10 @@ const setupSwagger = (app: Express): void => {
 // Middleware de segurança e logs
 app.use(helmet());
 app.use(cors());
-app.use(morgan("combined"));
 app.use(requestLogger);
+
+// Middleware de rastreamento (deve vir antes das rotas)
+app.use(trackingMiddleware());
 
 // Middleware de parsing
 app.use(express.json({ limit: "10mb" }));
@@ -64,10 +71,18 @@ app.get("/", (req, res) => {
       games: "/api/games",
       cards: "/api/cards",
       scores: "/api/scores",
+      stats: "/api/stats",
+      uno: "/api/uno",
+      websocket: "/api/websocket",
+      cache: "/api/cache",
     },
     docs: {
       health: "/health",
       swagger: "/api-docs",
+    },
+    realtime: {
+      websocket: "ws://localhost:3000",
+      description: "Real-time game updates via WebSocket",
     },
   });
 });

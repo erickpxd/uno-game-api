@@ -1,8 +1,11 @@
 -- Este arquivo é executado automaticamente quando o container do PostgreSQL é criado
--- Você pode adicionar dados iniciais ou configurações específicas aqui
+-- Configurações iniciais para o banco de dados UNO
 
--- Exemplo: Criar extensões se necessário
--- CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- Criar extensões necessárias
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- Configurar timezone
+SET timezone = 'UTC';
 
 -- Mensagem de inicialização
 SELECT 'Banco de dados UNO inicializado com sucesso!' as message;

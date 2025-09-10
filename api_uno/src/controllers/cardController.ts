@@ -58,7 +58,7 @@ export class CardController {
         return;
       }
 
-      res.json(formatResponse(true, card, "Carta encontrada"));
+      res.status(200).json(formatResponse(true, card, "Carta encontrada"));
     } catch (error: any) {
       res
         .status(500)
@@ -85,7 +85,7 @@ export class CardController {
       }
 
       const card = await this.cardService.updateCard(`${id}`, req.body);
-      res.json(formatResponse(true, card, "Carta atualizada com sucesso"));
+      res.status(200).json(formatResponse(true, card, "Carta atualizada com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res
@@ -107,7 +107,7 @@ export class CardController {
     try {
       const { id } = req.params;
       await this.cardService.deleteCard(`${id}`);
-      res.json(formatResponse(true, null, "Carta excluída com sucesso"));
+      res.status(200).json(formatResponse(true, null, "Carta excluída com sucesso"));
     } catch (error: any) {
       if (error.code === "P2025") {
         res

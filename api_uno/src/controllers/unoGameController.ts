@@ -683,7 +683,7 @@ export class UnoGameController {
       }
 
       // Extrair userId do token JWT (assumindo que está no req.user)
-      const userId = (req as any).user?.id;
+      const userId = (req as any).user?.userId;
       if (!userId) {
         res.status(401).json({
           success: false,
